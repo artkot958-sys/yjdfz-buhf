@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_padding_horizontal">32dp</dimen>
+    <dimen name="screen_padding_vertical">20dp</dimen>
+    <dimen name="tile_corner">14dp</dimen>
+    <dimen name="tile_gap">7dp</dimen>
+</resources>
