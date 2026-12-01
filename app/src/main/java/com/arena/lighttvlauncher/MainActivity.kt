@@ -142,7 +142,11 @@ class MainActivity : Activity() {
             )
         }
         favoriteTiles[1].setOnClickListener {
-            launchFirstAvailable("com.vk.vkvideo", "com.vkontakte.android")
+            launchFirstAvailable(
+                "com.vk.vkvideo",
+                "com.vk.tv",
+                "com.vkontakte.android"
+            )
         }
         favoriteTiles[2].setOnClickListener { launchVpnApp() }
         favoriteTiles[3].setOnClickListener {

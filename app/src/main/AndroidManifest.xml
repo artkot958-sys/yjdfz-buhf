@@ -22,6 +22,7 @@
         <package android:name="com.google.android.youtube" />
         <package android:name="org.smarttube.stable" />
         <package android:name="com.vk.vkvideo" />
+        <package android:name="com.vk.tv" />
         <package android:name="com.vkontakte.android" />
         <package android:name="com.android.vending" />
     </queries>
