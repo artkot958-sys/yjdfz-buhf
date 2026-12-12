@@ -145,3 +145,65 @@ fruits for kids, counting for kids, learn numbers 1 to 6, learn colors, fruit na
 - Обложка 2: https://github.com/artkot958-sys/yjdfz-buhf/raw/arena/705848c4-yjdfz-buhf/output/cover_fruit.jpg
 - Видео 1: https://github.com/artkot958-sys/yjdfz-buhf/raw/arena/705848c4-yjdfz-buhf/output/farm_dance_party.mp4
 - Видео 2: https://github.com/artkot958-sys/yjdfz-buhf/raw/arena/705848c4-yjdfz-buhf/output/fruit_counting_party.mp4
+
+---
+
+# Ocean Dance Party — AI video #3
+
+**Файлы**
+- `ocean_dance_party.mp4` — 1920×1080, 30 fps, 1 мин 10 с
+- `ocean_dance_party_web.mp4` — облегчённая версия
+- `cover_ocean.jpg` — обложка 1280×720
+
+### Название
+```
+Ocean Dance Party 🐠 Sea Animals for Kids | Learn Sea Animal Names & Sounds
+```
+
+Альтернативные:
+- `Under the Sea Dance Party 🐙🐬 Ocean Animals for Toddlers (English)`
+- `Ocean Animals Dance! 🐟 Fish, Octopus, Crab, Turtle, Seahorse, Dolphin`
+
+### Описание
+```
+🐠 DIVE IN! It's the Ocean Dance Party!
+
+Down under the waves, six sea friends are waiting to dance with you:
+a fish, an octopus, a crab, a turtle, a seahorse and a dolphin — all
+in bright, friendly cartoony style!
+
+In this cheerful English video for kids and toddlers, your little one will:
+• meet six sea animals and learn their names
+• count the octopus's EIGHT arms (1 to 8!)
+• dance sideways with the crab and bob up and down with the seahorse
+• jump with the dolphin and swim slow and steady with the turtle
+• say goodnight to the ocean under the moon
+
+⏱ Chapters
+00:00 Dive in — welcome to the ocean
+00:08 The Fish — splish, splash!
+00:15 The Octopus — eight arms!
+00:23 The Crab — click, click!
+00:30 The Turtle — slow and steady
+00:37 The Seahorse — up and down
+00:44 The Dolphin — jump, jump!
+00:50 Everybody Dance!
+01:00 Bye bye, sea friends
+
+Perfect for babies, toddlers, preschoolers, kindergarten and ESL lessons.
+👍 Like and subscribe for more animal dance parties!
+
+#SeaAnimals #OceanForKids #KidsSongs #UnderTheSea #AnimalsForToddlers
+```
+
+### Теги
+```
+sea animals for kids, ocean animals, under the sea, fish for kids, octopus, crab, sea turtle, seahorse, dolphin, learn sea animals, animals for toddlers, kids songs, dance party for kids, counting to 8, toddler learning video, preschool learning, esl for kids, learn english for kids, ocean song, nursery rhymes
+```
+
+### Shorts / Reels
+**Заголовок:** `Sea animals dance party 🐠🐙🦀 #shorts`
+**Хэштеги:** `#shorts #seaanimals #ocean #kids #toddlerlearning #danceforkids`
+**Текст под пост:** `Which sea friend is your favourite? 🐠🐙🦀🐢🐬`
+
+**Музыка:** 116 BPM, соль мажор, steel-drum + «пузырьковый» ритм (`tools/make_music_ocean.py`)

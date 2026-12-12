@@ -59,3 +59,17 @@ f = font(34)
 d.text((W / 2, 272), sub, font=f, fill=(255, 255, 255), anchor="mm")
 fr.convert("RGB").save("output/cover_fruit.jpg", quality=92)
 print("cover_fruit.jpg")
+
+
+# ---------------- 3) ocean ----------------
+oc = Image.open("output/ocean_thumbnail.jpg").convert("RGB").resize((W, H), Image.LANCZOS)
+oc = band(oc, 330, 236)
+text_block(oc, ["OCEAN DANCE", "PARTY"], 22, [(120, 220, 255), (255, 255, 255)], sizes=(104, 104))
+d = ImageDraw.Draw(oc)
+d.rounded_rectangle([W / 2 - 310, 248, W / 2 + 310, 314], radius=34,
+                    fill=(30, 130, 210, 250), outline=(255, 255, 255), width=7)
+sub = "FISH • OCTOPUS • CRAB • TURTLE"
+f = font(30)
+d.text((W / 2, 281), sub, font=f, fill=(255, 255, 255), anchor="mm")
+oc.convert("RGB").save("output/cover_ocean.jpg", quality=92)
+print("cover_ocean.jpg")
