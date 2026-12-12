@@ -36,6 +36,12 @@ INDEX = """<!doctype html>
 <h1>🎬 AI kids videos</h1>
 <p class="sub">English voiceover · original music · 1920×1080 · 30 fps</p>
 
+<div class="card" style="border-color:#ffd84d">
+ <h2>⬇ Всё сразу</h2>
+ <p class="m">2 обложки + 2 лёгких видео + метаданные · ZIP · 40 МБ</p>
+ <a class="btn" href="all_videos_pack.zip?download">⬇ Скачать архив <span class="meta">ZIP</span></a>
+</div>
+
 <div class="card">
  <h2>🐮🍎 2 · Fruit Counting Party</h2>
  <p class="m">numbers 1–6 · colours · smoothie finale · 1:15</p>
