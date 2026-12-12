@@ -1,0 +1,147 @@
+# 🎬 Метаданные для публикации (2 ролика)
+
+Ниже — готовые к копипасту название, описание, теги и обложка для каждого видео.
+Обложки: 1280×720, JPG (подходят для YouTube, VK Видео, Дзен, WordPress).
+
+---
+
+## 1) Farm Dance Party
+
+**Обложка:** `output/cover_farm.jpg`
+**Видео:** `output/farm_dance_party.mp4` (1080p, 47 МБ) · `output/farm_dance_party_web.mp4` (22 МБ)
+**Длительность:** 1:12 · **Английский язык** · детская/семейная аудитория
+
+### Название (основное, 62 симв.)
+```
+Farm Dance Party 🐮 Learn Animal Sounds! Cow, Pig, Chicken Song
+```
+
+Альтернативные варианты:
+- `Farm Animals Dance Party for Kids 🐷🐔 Learn Animal Sounds & Dance`
+- `Moo Moo! Farm Dance Party — Animals Dance for Kids (English)`
+
+### Описание
+```
+🐮 MOO! OINK! CLUCK! Welcome to the Farm Dance Party!
+
+The cow, the pig, the chicken, the sheep, the duck and the horse are all
+dancing on the farm today — and they want YOU to dance with them!
+
+In this cheerful English video for kids and toddlers, your little ones will:
+• learn the sounds that farm animals make (moo, oink, cluck, baa, quack, neigh)
+• dance along with six friendly animals
+• sing and clap to an original 120 BPM dance track
+• wave goodbye at the farm sunset
+
+⏱ Chapters
+00:00 Welcome to the Farm
+00:08 The Cow says MOO
+00:15 The Pig says OINK
+00:22 The Chicken says CLUCK
+00:29 The Sheep says BAA
+00:36 The Duck says QUACK
+00:43 The Horse says NEIGH
+00:50 Everybody Dance!
+01:00 Great job, little dancers!
+
+Perfect for babies, toddlers, preschoolers, kindergarten and ESL classrooms.
+
+👍 If you had fun, give us a like and subscribe for more animal songs!
+📺 Watch part 2 — Fruit Counting Party: https://youtu.be/ВАША_ССЫЛКА
+
+#FarmAnimals #KidsSongs #AnimalSounds #NurseryRhymes #DanceForKids
+
+Music and visuals were created with AI tools (original, royalty-free).
+```
+
+### Теги (копировать целиком)
+```
+farm animals for kids, animal sounds, cow moo, pig oink, chicken cluck, sheep baa, duck quack, horse neigh, dance party for kids, kids songs, nursery rhymes, toddler learning video, preschool songs, animals dance, farm dance, learn english for kids, esl kids, baby songs, fun video for kids, farm for children
+```
+
+### Shorts / Reels версия
+**Заголовок:** `Animal Dance Party 🐮🐷🐔 #shorts`
+**Хэштеги:** `#shorts #kids #farmanimals #animalsounds #danceforkids #nurseryrhymes`
+**Текст под пост:** `Which animal is your favourite? Comment MOO, OINK or CLUCK! 🐮🐷🐔`
+
+---
+
+## 2) Fruit Counting Party
+
+**Обложка:** `output/cover_fruit.jpg`
+**Видео:** `output/fruit_counting_party.mp4` (1080p, 41 МБ) · `output/fruit_counting_party_web.mp4` (19 МБ)
+**Длительность:** 1:15 · **Английский язык** · детская/образовательная аудитория
+
+### Название (основное, 64 симв.)
+```
+Fruit Counting Party 🍎 Learn Numbers 1-6 & Colors for Kids
+```
+
+Альтернативные варианты:
+- `Fruit Party for Kids 🍓 Count 1 to 6 + Learn Colors (Smoothie Time!)`
+- `Counting Fruits Song 🍌 1 2 3 4 5 6 — Numbers & Colors for Toddlers`
+
+### Описание
+```
+🍎 1 apple, 🍌 2 bananas, 🍊 3 oranges… let's count the fruit!
+
+Welcome to the Fruit Garden — the friendliest place to learn numbers
+and colours in English! Six funny fruit friends are waiting for you:
+apple, banana, orange, strawberry, grapes and watermelon.
+
+What your child learns in 75 seconds:
+• counting from 1 to 6
+• colours: red, yellow, orange, purple, green
+• fruit names in English
+• simple verbs: crunch, peel, squeeze, blend, shake
+• a big happy smoothie finale 🥤
+
+⏱ Chapters
+00:00 Welcome to the fruit garden
+00:08 Number 1 — red apple
+00:15 Number 2 — yellow bananas
+00:23 Number 3 — juicy oranges
+00:30 Number 4 — sweet strawberries
+00:38 Number 5 — purple grapes
+00:45 Number 6 — watermelons
+00:52 Smoothie time! Blend, blend, blend
+01:00 Fruit picnic at sunset
+
+Great for toddlers, preschoolers, kindergarten, first English lessons and ESL.
+
+👍 Like and subscribe so you don't miss part 1 — Farm Dance Party!
+🐮 Farm Dance Party: https://youtu.be/ВАША_ССЫЛКА
+
+#FruitsForKids #CountingForKids #LearnNumbers #ColorsForKids #KidsLearning
+
+Animated with AI, music created from scratch — original and royalty-free.
+```
+
+### Теги (копировать целиком)
+```
+fruits for kids, counting for kids, learn numbers 1 to 6, learn colors, fruit names english, apple banana orange, strawberry grapes watermelon, toddler learning video, preschool learning, educational video for kids, kids songs, esl for kids, learn english for toddlers, counting song, fruit song, numbers song, kindergarten video, smoothie for kids, colors song, 123 for kids
+```
+
+### Shorts / Reels версия
+**Заголовок:** `Count 1 to 6 with fruit 🍎🍌🍊 #shorts`
+**Хэштеги:** `#shorts #counting #fruits #learncolors #toddlerlearning #kidslearning`
+**Текст под пост:** `How many fruits can you count? 🍎🍌🍊🍓🍇🍉 Comment your favourite!`
+
+---
+
+## Что ещё пригодится
+
+| Поле | Farm Dance Party | Fruit Counting Party |
+|---|---|---|
+| Категория YouTube | Education → Kids / Family | Education → Kids / Family |
+| Аудитория | «Да, для детей» (Made for Kids) | «Да, для детей» (Made for Kids) |
+| Язык видео | English | English |
+| Плейлист | Kids Animal Songs | Learn Numbers & Colors |
+| Субтитры | встроенных нет — можно включить авто-субтитры YouTube | то же |
+| Публикация | public | public |
+
+**Постоянные ссылки на файлы (GitHub):**
+- Обложка 1: https://github.com/artkot958-sys/yjdfz-buhf/raw/arena/705848c4-yjdfz-buhf/output/cover_farm.jpg
+- Обложка 2: https://github.com/artkot958-sys/yjdfz-buhf/raw/arena/705848c4-yjdfz-buhf/output/cover_fruit.jpg
+- Видео 1: https://github.com/artkot958-sys/yjdfz-buhf/raw/arena/705848c4-yjdfz-buhf/output/farm_dance_party.mp4
+- Видео 2: https://github.com/artkot958-sys/yjdfz-buhf/raw/arena/705848c4-yjdfz-buhf/output/fruit_counting_party.mp4

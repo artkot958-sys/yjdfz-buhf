@@ -39,19 +39,19 @@ INDEX = """<!doctype html>
 <div class="card">
  <h2>🐮🍎 2 · Fruit Counting Party</h2>
  <p class="m">numbers 1–6 · colours · smoothie finale · 1:15</p>
- <img src="fruit_thumbnail.jpg" alt="fruit thumbnail">
+ <img src="cover_fruit.jpg" alt="fruit cover">
  <a class="btn" href="fruit_counting_party.mp4?download">⬇ Full quality (1080p, 41 MB) <span class="meta">MP4</span></a>
  <a class="btn alt" href="fruit_counting_party_web.mp4?download">⬇ Light version (19 MB) <span class="meta">MP4</span></a>
- <a class="btn thumb" href="fruit_thumbnail.jpg?download">⬇ Thumbnail <span class="meta">JPG</span></a>
+ <a class="btn thumb" href="cover_fruit.jpg?download">⬇ Cover 1280×720 <span class="meta">JPG</span></a>
 </div>
 
 <div class="card">
  <h2>🐮 1 · Farm Dance Party</h2>
  <p class="m">six dancing animals · day to sunset · 1:12</p>
- <img src="thumbnail.jpg" alt="farm thumbnail">
+ <img src="cover_farm.jpg" alt="farm cover">
  <a class="btn" href="farm_dance_party.mp4?download">⬇ Full quality (1080p, 47 MB) <span class="meta">MP4</span></a>
  <a class="btn alt" href="farm_dance_party_web.mp4?download">⬇ Light version (22 MB) <span class="meta">MP4</span></a>
- <a class="btn thumb" href="thumbnail.jpg?download">⬇ Thumbnail <span class="meta">JPG</span></a>
+ <a class="btn thumb" href="cover_farm.jpg?download">⬇ Cover 1280×720 <span class="meta">JPG</span></a>
 </div>
 
 <p class="hint">Сервер работает, пока жива эта сессия. Постоянные ссылки — на GitHub: github.com/artkot958-sys/yjdfz-buhf → output/</p>
