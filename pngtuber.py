@@ -761,16 +761,27 @@ class PngTuberApp:
         bx2, by2 = point(166, 166)
         self.canvas.create_oval(
             bx1, by1, bx2, by2,
-            fill="#F58212",
+            fill="#D9630A",
             outline=outline,
             width=max(3, 6 * scale),
             tags="avatar",
+        )
+        # Три тёплых кольца создают эффект лакированного значка.
+        glow1 = (point(-157, -157), point(157, 157))
+        self.canvas.create_oval(
+            glow1[0][0], glow1[0][1], glow1[1][0], glow1[1][1],
+            fill="#F58212", outline="", tags="avatar",
+        )
+        glow2 = (point(-147, -147), point(147, 147))
+        self.canvas.create_oval(
+            glow2[0][0], glow2[0][1], glow2[1][0], glow2[1][1],
+            fill="#FF9620", outline="", tags="avatar",
         )
         ix1, iy1 = point(-157, -157)
         ix2, iy2 = point(157, 157)
         self.canvas.create_oval(
             ix1, iy1, ix2, iy2,
-            outline="#FFB444",
+            outline="#FFC15A",
             width=max(1, 2 * scale),
             tags="avatar",
         )
@@ -802,6 +813,9 @@ class PngTuberApp:
             outline="",
             tags="avatar",
         )
+        # Небольшие щёчные кисточки делают силуэт узнаваемо кошачьим.
+        polygon(((-108, 29), (-143, 48), (-119, 72), (-99, 63)), fur, outline, 3)
+        polygon(((108, 29), (143, 48), (119, 72), (99, 63)), fur, outline, 3)
         self.canvas.create_oval(
             hx1, hy1, hx2, hy2,
             fill=fur,
@@ -901,6 +915,25 @@ class PngTuberApp:
                 px - r, py - r, px + r, py + r,
                 fill="#424247", outline="", tags="avatar",
             )
+
+        # Небольшая эмблемная плашка по мотивам референса.
+        label_a = point(-59, 137)
+        label_b = point(59, 162)
+        self.canvas.create_oval(
+            label_a[0], label_a[1], label_b[0], label_b[1],
+            fill="#29272B",
+            outline="#FFD06A",
+            width=max(1, 1.6 * scale),
+            tags="avatar",
+        )
+        label_x, label_y = point(0, 149.5)
+        self.canvas.create_text(
+            label_x, label_y,
+            text="ARTKOT",
+            fill="#FFF0D1",
+            font=("Segoe UI", max(8, int(10 * scale)), "bold"),
+            tags="avatar",
+        )
 
     def close(self) -> None:
         if self._closing:
