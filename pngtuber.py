@@ -707,27 +707,38 @@ class PngTuberApp:
         )
 
     def _draw_cat(self, width: int, height: int, bounce: float) -> None:
-        # Координаты рисунка заданы относительно центра головы и масштабируются по размеру холста.
-        scale = min(width / 430.0, height / 390.0, 1.35)
+        # Встроенный аватар оформлен как эмблема: оранжевый медальон и
+        # выразительная серая мордочка. Зелёный фон холста остаётся нетронутым.
+        scale = min(width / 430.0, height / 430.0, 1.12)
         cx = width / 2.0
-        cy = height / 2.0 + 10.0 * scale + bounce
+        cy = height / 2.0 + bounce
         blink = self._blink_active and not self._talking
 
         def point(x: float, y: float) -> Tuple[float, float]:
             return cx + x * scale, cy + y * scale
 
-        def polygon(points: Tuple[Tuple[float, float], ...], fill: str, outline: str, line: float = 3) -> None:
+        def polygon(
+            points: Tuple[Tuple[float, float], ...],
+            fill: str,
+            outline_color: str,
+            line_width: float = 3,
+        ) -> None:
             coords = [coordinate for p in points for coordinate in point(*p)]
             self.canvas.create_polygon(
                 *coords,
                 fill=fill,
-                outline=outline,
-                width=max(1, line * scale),
+                outline=outline_color,
+                width=max(1, line_width * scale),
                 joinstyle="round",
                 tags="avatar",
             )
 
-        def line(points: Tuple[Tuple[float, float], ...], color: str, line_width: float = 3, smooth: bool = False) -> None:
+        def line(
+            points: Tuple[Tuple[float, float], ...],
+            color: str,
+            line_width: float = 3,
+            smooth: bool = False,
+        ) -> None:
             coords = [coordinate for p in points for coordinate in point(*p)]
             self.canvas.create_line(
                 *coords,
@@ -736,83 +747,160 @@ class PngTuberApp:
                 capstyle="round",
                 joinstyle="round",
                 smooth=smooth,
-                splinesteps=16,
+                splinesteps=18,
                 tags="avatar",
             )
 
-        outline = "#4B4B4B"
+        outline = "#29272B"
         fur = "#808080"
-        # Уши находятся позади головы.
-        polygon(((-119, -56), (-111, -150), (-43, -94)), fur, outline, 4)
-        polygon(((119, -56), (111, -150), (43, -94)), fur, outline, 4)
-        polygon(((-104, -83), (-101, -130), (-68, -98)), "#E88FA2", "#B96578", 2)
-        polygon(((104, -83), (101, -130), (68, -98)), "#E88FA2", "#B96578", 2)
+        fur_light = "#A1A1A1"
+        fur_shadow = "#626268"
 
-        x1, y1 = point(-133, -101)
-        x2, y2 = point(133, 133)
+        # Эмблема с тонким тёплым кантом и несколькими мягкими бликами.
+        bx1, by1 = point(-166, -166)
+        bx2, by2 = point(166, 166)
         self.canvas.create_oval(
-            x1, y1, x2, y2,
+            bx1, by1, bx2, by2,
+            fill="#F58212",
+            outline=outline,
+            width=max(3, 6 * scale),
+            tags="avatar",
+        )
+        ix1, iy1 = point(-157, -157)
+        ix2, iy2 = point(157, 157)
+        self.canvas.create_oval(
+            ix1, iy1, ix2, iy2,
+            outline="#FFB444",
+            width=max(1, 2 * scale),
+            tags="avatar",
+        )
+        # Небольшие искры на ободке делают значок живее, не отвлекая от лица.
+        for sx, sy, radius in ((-132, -8, 3), (132, -8, 3), (-113, 92, 2), (113, 92, 2)):
+            px, py = point(sx, sy)
+            r = radius * scale
+            self.canvas.create_oval(
+                px - r, py - r, px + r, py + r,
+                fill="#FFD27A", outline="", tags="avatar",
+            )
+
+        # Уши — позади головы; внутренняя часть имеет отдельный розовый кант.
+        polygon(((-119, -67), (-111, -151), (-42, -101)), fur, outline, 5)
+        polygon(((119, -67), (111, -151), (42, -101)), fur, outline, 5)
+        polygon(((-104, -89), (-101, -132), (-68, -105)), "#F19AAF", "#B65C72", 2)
+        polygon(((104, -89), (101, -132), (68, -105)), "#F19AAF", "#B65C72", 2)
+        polygon(((-99, -96), (-98, -121), (-79, -105)), "#F7B6C4", "#F7B6C4", 1)
+        polygon(((99, -96), (98, -121), (79, -105)), "#F7B6C4", "#F7B6C4", 1)
+
+        # Мягкая тень под мордочкой и округлая голова.
+        hx1, hy1 = point(-130, -103)
+        hx2, hy2 = point(130, 132)
+        sx1, sy1 = point(-122, -94)
+        sx2, sy2 = point(122, 137)
+        self.canvas.create_oval(
+            sx1, sy1, sx2, sy2,
+            fill=fur_shadow,
+            outline="",
+            tags="avatar",
+        )
+        self.canvas.create_oval(
+            hx1, hy1, hx2, hy2,
             fill=fur,
             outline=outline,
             width=max(2, 4 * scale),
             tags="avatar",
         )
 
-        # Слегка наклонённые узкие оранжевые глаза и хитрые верхние веки.
+        # Лёгкие блики на лбу и щёчках добавляют глубину плоскому рисунку.
+        line(((-77, -75), (-48, -88), (-16, -91)), "#9A9A9A", 2.2, True)
+        cheek_left = point(-82, 42)
+        cheek_right = point(82, 42)
+        for px, py in (cheek_left, cheek_right):
+            rx, ry = 25 * scale, 18 * scale
+            self.canvas.create_oval(
+                px - rx, py - ry, px + rx, py + ry,
+                fill=fur_light,
+                outline="",
+                tags="avatar",
+            )
+
+        # Прищуренные янтарные глаза, тёмные вертикальные зрачки и блики.
         if blink:
-            line(((-91, -22), (-70, -27), (-48, -24), (-31, -19)), outline, 5)
-            line(((31, -19), (48, -24), (70, -27), (91, -22)), outline, 5)
+            line(((-92, -26), (-70, -32), (-49, -29), (-30, -22)), outline, 5)
+            line(((30, -22), (49, -29), (70, -32), (92, -26)), outline, 5)
+            line(((-92, -20), (-67, -24), (-43, -22)), "#A6A6A6", 1.5)
+            line(((43, -22), (67, -24), (92, -20)), "#A6A6A6", 1.5)
         else:
-            polygon(((-98, -31), (-78, -43), (-48, -39), (-28, -26), (-48, -18), (-78, -19)), "#FF8C00", outline, 2.5)
-            polygon(((98, -31), (78, -43), (48, -39), (28, -26), (48, -18), (78, -19)), "#FF8C00", outline, 2.5)
-            # Вертикальные зрачки, смещённые к переносице.
-            left_pupil = point(-57, -30)
-            right_pupil = point(57, -30)
-            radius_x, radius_y = 4.3 * scale, 9.0 * scale
-            self.canvas.create_oval(
-                left_pupil[0] - radius_x, left_pupil[1] - radius_y,
-                left_pupil[0] + radius_x, left_pupil[1] + radius_y,
-                fill="#24180A", outline="", tags="avatar",
+            polygon(
+                ((-99, -30), (-80, -45), (-52, -43), (-29, -28), (-50, -17), (-79, -18)),
+                "#FF8C00", outline, 2.5,
             )
-            self.canvas.create_oval(
-                right_pupil[0] - radius_x, right_pupil[1] - radius_y,
-                right_pupil[0] + radius_x, right_pupil[1] + radius_y,
-                fill="#24180A", outline="", tags="avatar",
+            polygon(
+                ((99, -30), (80, -45), (52, -43), (29, -28), (50, -17), (79, -18)),
+                "#FF8C00", outline, 2.5,
             )
-            line(((-105, -36), (-78, -52), (-48, -48), (-28, -35)), outline, 5)
-            line(((105, -36), (78, -52), (48, -48), (28, -35)), outline, 5)
+            for px, py in (point(-59, -30), point(59, -30)):
+                rx, ry = 5.0 * scale, 10.5 * scale
+                self.canvas.create_oval(
+                    px - rx, py - ry, px + rx, py + ry,
+                    fill="#24170D", outline="", tags="avatar",
+                )
+                self.canvas.create_oval(
+                    px - 1.5 * scale, py - 6 * scale,
+                    px + 1.5 * scale, py - 3 * scale,
+                    fill="#FFF0C7", outline="", tags="avatar",
+                )
+            # Выразительные приподнятые веки — хитрый, но дружелюбный взгляд.
+            line(((-106, -37), (-80, -56), (-50, -52), (-28, -36)), outline, 5)
+            line(((106, -37), (80, -56), (50, -52), (28, -36)), outline, 5)
+            line(((-96, -39), (-78, -51), (-58, -50)), "#A3A3A3", 1.5)
+            line(((58, -50), (78, -51), (96, -39)), "#A3A3A3", 1.5)
 
-        # Нос и небольшая переносица.
-        polygon(((-11, 1), (11, 1), (0, 12)), "#E88FA2", "#704650", 1.7)
-        line(((0, 12), (0, 22)), outline, 2)
+        # Нос, симметричные подушечки усов и улыбка.
+        polygon(((-12, 1), (12, 1), (0, 13)), "#F19AAF", "#6F414B", 2)
+        line(((0, 13), (0, 23)), outline, 2.5)
         if self._talking:
-            # Открытый радостный рот с язычком в момент речи.
-            mouth_x1, mouth_y1 = point(-26, 21)
-            mouth_x2, mouth_y2 = point(26, 68)
+            mx1, my1 = point(-27, 22)
+            mx2, my2 = point(27, 68)
             self.canvas.create_oval(
-                mouth_x1, mouth_y1, mouth_x2, mouth_y2,
-                fill="#4A1820", outline=outline, width=max(1, 2 * scale), tags="avatar",
+                mx1, my1, mx2, my2,
+                fill="#35151D",
+                outline=outline,
+                width=max(1, 2.5 * scale),
+                tags="avatar",
             )
-            tongue_x1, tongue_y1 = point(-12, 48)
-            tongue_x2, tongue_y2 = point(12, 64)
+            tx1, ty1 = point(-14, 48)
+            tx2, ty2 = point(14, 64)
             self.canvas.create_oval(
-                tongue_x1, tongue_y1, tongue_x2, tongue_y2,
-                fill="#F07D91", outline="", tags="avatar",
+                tx1, ty1, tx2, ty2,
+                fill="#F07891",
+                outline="",
+                tags="avatar",
             )
+            line(((-13, 54), (0, 51), (13, 54)), "#FFB0BE", 1.5, True)
         else:
-            # Закрытая лукавая улыбка.
-            line(((-3, 22), (8, 34), (21, 38), (34, 33), (40, 27)), "#3E2525", 3.2, True)
-            line(((-3, 22), (-13, 28), (-22, 27)), "#3E2525", 2.4)
+            line(((-2, 22), (8, 33), (20, 38), (32, 34), (40, 27)), outline, 3.5, True)
+            line(((-2, 22), (-12, 28), (-22, 26)), outline, 2.7, True)
+            # Маленький клык добавляет кошке озорства.
+            polygon(((29, 34), (36, 32), (34, 39)), "#FFF1D8", "#FFF1D8", 1)
 
-        # Усы, небольшие точки-луковицы и блики придают мордочке объём.
-        line(((-36, 20), (-66, 13), (-94, 17)), "#555555", 2)
-        line(((-36, 29), (-68, 31), (-91, 40)), "#555555", 2)
-        line(((36, 20), (66, 13), (94, 17)), "#555555", 2)
-        line(((36, 29), (68, 31), (91, 40)), "#555555", 2)
-        for x, y in ((-34, 18), (-29, 27), (29, 27), (34, 18)):
+        # Усы с тонкими верхними бликами и аккуратными точками у основания.
+        whisker_sets = (
+            (((-36, 25), (-65, 18), (-96, 20)), "#48484D"),
+            (((-38, 34), (-70, 36), (-98, 46)), "#55555A"),
+            (((-36, 43), (-63, 53), (-87, 65)), "#66666A"),
+            (((36, 25), (65, 18), (96, 20)), "#48484D"),
+            (((38, 34), (70, 36), (98, 46)), "#55555A"),
+            (((36, 43), (63, 53), (87, 65)), "#66666A"),
+        )
+        for points, color in whisker_sets:
+            line(points, color, 2.2, True)
+        for x, y in ((-37, 24), (-32, 33), (-27, 42), (37, 24), (32, 33), (27, 42)):
             px, py = point(x, y)
             r = 1.8 * scale
-            self.canvas.create_oval(px - r, py - r, px + r, py + r, fill="#5C5C5C", outline="", tags="avatar")
+            self.canvas.create_oval(
+                px - r, py - r, px + r, py + r,
+                fill="#424247", outline="", tags="avatar",
+            )
 
     def close(self) -> None:
         if self._closing:
