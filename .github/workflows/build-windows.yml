@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -41,3 +41,18 @@ jobs:
           path: dist/pngtuber.exe
           if-no-files-found: error
           retention-days: 30
+
+      - name: Опубликовать exe по постоянной ссылке
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view pngtuber-windows-latest *> $null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create pngtuber-windows-latest dist/pngtuber.exe `
+              --target $env:GITHUB_SHA `
+              --title "PNGТубер для Windows" `
+              --notes "Windows x64, сборка из ветки $env:GITHUB_REF_NAME."
+          } else {
+            gh release upload pngtuber-windows-latest dist/pngtuber.exe --clobber
+          }
