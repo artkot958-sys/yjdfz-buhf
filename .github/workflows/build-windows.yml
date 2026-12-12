@@ -1,0 +1,43 @@
+name: Build Windows executable
+
+on:
+  push:
+    branches:
+      - arena/76d6e211-yjdfz-buhf
+    paths:
+      - pngtuber.py
+      - .github/workflows/build-windows.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Получить исходный код
+        uses: actions/checkout@v4
+
+      - name: Установить Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Установить зависимости
+        run: python -m pip install --upgrade pip pillow sounddevice numpy pyinstaller
+
+      - name: Собрать приложение
+        run: pyinstaller --onefile --noconsole pngtuber.py
+
+      - name: Проверить собранный файл
+        run: if (!(Test-Path "dist/pngtuber.exe")) { throw "Файл dist/pngtuber.exe не создан" }
+        shell: pwsh
+
+      - name: Опубликовать exe как артефакт сборки
+        uses: actions/upload-artifact@v4
+        with:
+          name: pngtuber-windows-exe
+          path: dist/pngtuber.exe
+          if-no-files-found: error
+          retention-days: 30
