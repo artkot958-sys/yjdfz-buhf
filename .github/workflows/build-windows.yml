@@ -6,6 +6,10 @@ on:
       - arena/76d6e211-yjdfz-buhf
     paths:
       - pngtuber.py
+      - pngtuber_santa.py
+      - assets/santa_idle.png
+      - assets/santa_talk.png
+      - assets/santa_blink.png
       - .github/workflows/build-windows.yml
   workflow_dispatch:
 
@@ -27,18 +31,36 @@ jobs:
       - name: Установить зависимости
         run: python -m pip install --upgrade pip pillow sounddevice numpy pyinstaller
 
-      - name: Собрать приложение
+      - name: Собрать основное приложение
         run: pyinstaller --onefile --noconsole pngtuber.py
 
-      - name: Проверить собранный файл
-        run: if (!(Test-Path "dist/pngtuber.exe")) { throw "Файл dist/pngtuber.exe не создан" }
+      - name: Собрать приложение с новогодним котом
+        run: >-
+          pyinstaller --onefile --noconsole --name pngtuber_santa
+          --add-data "assets/santa_idle.png;assets"
+          --add-data "assets/santa_talk.png;assets"
+          --add-data "assets/santa_blink.png;assets"
+          pngtuber_santa.py
+
+      - name: Проверить собранные файлы
+        run: |
+          if (!(Test-Path "dist/pngtuber.exe")) { throw "Файл dist/pngtuber.exe не создан" }
+          if (!(Test-Path "dist/pngtuber_santa.exe")) { throw "Файл dist/pngtuber_santa.exe не создан" }
         shell: pwsh
 
-      - name: Опубликовать exe как артефакт сборки
+      - name: Опубликовать основное приложение как артефакт
         uses: actions/upload-artifact@v4
         with:
           name: pngtuber-windows-exe
           path: dist/pngtuber.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Опубликовать приложение с новогодним котом как артефакт
+        uses: actions/upload-artifact@v4
+        with:
+          name: pngtuber-christmas-windows-exe
+          path: dist/pngtuber_santa.exe
           if-no-files-found: error
           retention-days: 30
 
@@ -49,10 +71,10 @@ jobs:
         run: |
           gh release view pngtuber-windows-latest *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create pngtuber-windows-latest dist/pngtuber.exe `
+            gh release create pngtuber-windows-latest dist/pngtuber.exe dist/pngtuber_santa.exe `
               --target $env:GITHUB_SHA `
               --title "PNGТубер для Windows" `
-              --notes "Windows x64, сборка из ветки $env:GITHUB_REF_NAME."
+              --notes "Windows x64. В архиве — обычная версия и версия с новогодним котом."
           } else {
-            gh release upload pngtuber-windows-latest dist/pngtuber.exe --clobber
+            gh release upload pngtuber-windows-latest dist/pngtuber.exe dist/pngtuber_santa.exe --clobber
           }
