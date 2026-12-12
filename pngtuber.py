@@ -1,0 +1,841 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""PNGТубер — настольный 2D-аватар с хромакей-фоном для OBS Studio."""
+
+from __future__ import annotations
+
+import json
+import math
+import os
+import queue
+import sys
+import threading
+import time
+import tkinter as tk
+from tkinter import filedialog, messagebox, ttk
+from pathlib import Path
+from typing import Any, Dict, Optional, Tuple
+
+try:
+    import numpy as np
+except Exception:
+    np = None
+
+try:
+    import sounddevice as sd
+except Exception:
+    sd = None
+
+try:
+    from PIL import Image, ImageTk
+except Exception as exc:
+    raise SystemExit(
+        "Не найдена библиотека Pillow. Установите зависимости командой: "
+        "pip install pillow sounddevice numpy pyinstaller"
+    ) from exc
+
+
+CHROMA_GREEN = "#00FF00"
+CONFIG_NAME = "pngtuber_config.json"
+
+
+def application_directory() -> Path:
+    """Папка рядом с .py-файлом или собранным .exe."""
+    if getattr(sys, "frozen", False):
+        return Path(sys.executable).resolve().parent
+    return Path(__file__).resolve().parent
+
+
+class ToolTip:
+    """Небольшая подсказка, отображаемая при наведении мыши."""
+
+    _instances = []
+
+    def __init__(self, widget: tk.Widget, text: str) -> None:
+        self.widget = widget
+        self.text = text
+        self.window: Optional[tk.Toplevel] = None
+        self._instances.append(self)
+        widget.bind("<Enter>", self._show, add="+")
+        widget.bind("<Leave>", self._hide, add="+")
+        widget.bind("<ButtonPress>", self._hide, add="+")
+
+    def _show(self, _event: Any = None) -> None:
+        if self.window is not None or not self.text:
+            return
+        try:
+            x = self.widget.winfo_rootx() + 12
+            y = self.widget.winfo_rooty() + self.widget.winfo_height() + 4
+            self.window = tk.Toplevel(self.widget)
+            self.window.wm_overrideredirect(True)
+            self.window.wm_geometry(f"+{x}+{y}")
+            label = tk.Label(
+                self.window,
+                text=self.text,
+                justify="left",
+                background="#fff9c4",
+                foreground="#222222",
+                relief="solid",
+                borderwidth=1,
+                padx=7,
+                pady=4,
+                font=("Segoe UI", 9),
+            )
+            label.pack()
+        except tk.TclError:
+            self.window = None
+
+    def _hide(self, _event: Any = None) -> None:
+        if self.window is not None:
+            try:
+                self.window.destroy()
+            except tk.TclError:
+                pass
+            self.window = None
+
+    @classmethod
+    def hide_all(cls) -> None:
+        for tooltip in cls._instances:
+            tooltip._hide()
+
+
+class PngTuberApp:
+    def __init__(self, root: tk.Tk) -> None:
+        self.root = root
+        self.root.title("PNGТубер — аватар для OBS")
+        self.root.configure(background=CHROMA_GREEN)
+        self.root.minsize(520, 540)
+        self.root.geometry("760x820")
+        self.root.protocol("WM_DELETE_WINDOW", self.close)
+
+        self.config_path = application_directory() / CONFIG_NAME
+        self.config_data = self._load_config()
+        try:
+            initial_threshold = float(self.config_data.get("threshold", 5.0))
+        except (TypeError, ValueError):
+            initial_threshold = 5.0
+        self.threshold = tk.DoubleVar(value=max(0.0, min(30.0, initial_threshold)))
+
+        self.frames: Dict[int, Image.Image] = {}
+        self.frame_paths: Dict[int, str] = {}
+        self._photo_image: Optional[ImageTk.PhotoImage] = None
+        self._last_canvas_size = (0, 0)
+        self._redraw_job: Optional[str] = None
+        self._save_job: Optional[str] = None
+        self._blink_active = False
+        self._next_blink = time.monotonic() + 1.6
+        self._talking = False
+        self._bounce_started = 0.0
+        self._volume = 0.0
+        self._visible_panel = True
+        self._closing = False
+        self._device_choices: Dict[str, Optional[int]] = {}
+        self._device_name_by_index: Dict[int, str] = {}
+        self._audio_lock = threading.Lock()
+        self._audio_revision = 0
+        self._requested_device: Optional[int] = None
+        self._audio_stop = threading.Event()
+        self._audio_status_queue: "queue.Queue[Tuple[str, str]]" = queue.Queue()
+        self._audio_status = "Микрофон: запуск..."
+        self._audio_worker_thread: Optional[threading.Thread] = None
+
+        self._build_ui()
+        self._load_saved_images()
+        self._populate_devices(initial=True)
+        self._set_requested_device(self._selected_device_from_config())
+        self._start_audio_worker()
+        self.root.bind_all("<KeyPress>", self._on_key_press, add="+")
+        self.root.bind("<Configure>", self._on_root_configure, add="+")
+        self._redraw_avatar()
+        self._tick()
+        self._poll_audio_status()
+
+    def _load_config(self) -> Dict[str, Any]:
+        try:
+            with self.config_path.open("r", encoding="utf-8") as handle:
+                loaded = json.load(handle)
+            return loaded if isinstance(loaded, dict) else {}
+        except FileNotFoundError:
+            return {}
+        except (OSError, json.JSONDecodeError):
+            return {}
+
+    def _build_ui(self) -> None:
+        self.canvas = tk.Canvas(
+            self.root,
+            background=CHROMA_GREEN,
+            highlightthickness=0,
+            borderwidth=0,
+        )
+        self.canvas.pack(side="top", fill="both", expand=True)
+        self.canvas.bind("<Configure>", self._on_canvas_configure, add="+")
+
+        self.panel = tk.Frame(self.root, background=CHROMA_GREEN, padx=10, pady=8)
+        self.panel.pack(side="bottom", fill="x")
+
+        style = ttk.Style(self.root)
+        try:
+            style.theme_use("clam")
+        except tk.TclError:
+            pass
+        style.configure("TCombobox", padding=4)
+        style.configure("TProgressbar", troughcolor="#d8ffd8", background="#009900")
+
+        image_row = tk.Frame(self.panel, background=CHROMA_GREEN)
+        image_row.pack(fill="x", pady=(0, 7))
+        self._make_button(
+            image_row,
+            "Кадр 1: Молчит",
+            lambda: self._choose_image(1),
+            "Загрузить PNG-кадр для состояния покоя.",
+        ).pack(side="left", padx=(0, 5), fill="x", expand=True)
+        self._make_button(
+            image_row,
+            "Кадр 2: Говорит",
+            lambda: self._choose_image(2),
+            "Загрузить PNG-кадр, который показывается при обнаружении речи.",
+        ).pack(side="left", padx=5, fill="x", expand=True)
+        self._make_button(
+            image_row,
+            "Кадр 3: Моргает (необязательно)",
+            lambda: self._choose_image(3),
+            "Необязательный PNG-кадр закрытых глаз для анимации моргания.",
+        ).pack(side="left", padx=(5, 0), fill="x", expand=True)
+
+        action_row = tk.Frame(self.panel, background=CHROMA_GREEN)
+        action_row.pack(fill="x", pady=(0, 8))
+        self._make_button(
+            action_row,
+            "Сбросить на котика",
+            self._reset_to_cat,
+            "Удалить выбранные кадры и вернуть встроенного векторного котика.",
+        ).pack(side="left")
+        self._make_button(
+            action_row,
+            "Обновить микрофоны",
+            self._refresh_devices,
+            "Повторно найти доступные устройства ввода звука.",
+        ).pack(side="left", padx=(7, 0))
+        self._make_button(
+            action_row,
+            "Скрыть панель (H)",
+            self._toggle_panel,
+            "Скрыть или показать панель управления клавишей H.",
+        ).pack(side="right")
+
+        device_row = tk.Frame(self.panel, background=CHROMA_GREEN)
+        device_row.pack(fill="x", pady=(0, 6))
+        tk.Label(
+            device_row,
+            text="Микрофон:",
+            background=CHROMA_GREEN,
+            foreground="#111111",
+            font=("Segoe UI", 10, "bold"),
+        ).pack(side="left", padx=(0, 8))
+        self.device_combo = ttk.Combobox(device_row, state="readonly", width=48)
+        self.device_combo.pack(side="left", fill="x", expand=True)
+        self.device_combo.bind("<<ComboboxSelected>>", self._on_device_selected)
+        ToolTip(self.device_combo, "Выберите микрофон для определения речи.")
+
+        meter_row = tk.Frame(self.panel, background=CHROMA_GREEN)
+        meter_row.pack(fill="x", pady=(0, 5))
+        tk.Label(
+            meter_row,
+            text="Громкость:",
+            background=CHROMA_GREEN,
+            foreground="#111111",
+            font=("Segoe UI", 10, "bold"),
+        ).pack(side="left", padx=(0, 8))
+        self.meter = tk.Canvas(
+            meter_row,
+            height=22,
+            background="#d8ffd8",
+            highlightthickness=1,
+            highlightbackground="#397039",
+            borderwidth=0,
+        )
+        self.meter.pack(side="left", fill="x", expand=True)
+        self.meter.bind("<Configure>", lambda _event: self._draw_meter(), add="+")
+        ToolTip(self.meter, "Текущий уровень микрофона; вертикальная метка — порог речи.")
+
+        threshold_row = tk.Frame(self.panel, background=CHROMA_GREEN)
+        threshold_row.pack(fill="x", pady=(0, 5))
+        tk.Label(
+            threshold_row,
+            text="Чувствительность:",
+            background=CHROMA_GREEN,
+            foreground="#111111",
+            font=("Segoe UI", 10, "bold"),
+        ).pack(side="left", padx=(0, 8))
+        self.threshold_scale = tk.Scale(
+            threshold_row,
+            from_=0,
+            to=30,
+            resolution=0.5,
+            orient="horizontal",
+            variable=self.threshold,
+            showvalue=True,
+            length=330,
+            sliderlength=18,
+            background=CHROMA_GREEN,
+            activebackground="#8fe68f",
+            highlightthickness=0,
+            troughcolor="#eaffea",
+            command=self._on_threshold_changed,
+        )
+        self.threshold_scale.pack(side="left", fill="x", expand=True)
+        ToolTip(
+            self.threshold_scale,
+            "Увеличьте порог, если аватар реагирует на шум; уменьшите, если речь не распознаётся.",
+        )
+
+        self.status_label = tk.Label(
+            self.panel,
+            text="Микрофон: запуск...",
+            anchor="w",
+            background=CHROMA_GREEN,
+            foreground="#163516",
+            font=("Segoe UI", 9),
+        )
+        self.status_label.pack(fill="x", pady=(1, 0))
+
+    @staticmethod
+    def _make_button(
+        parent: tk.Widget, text: str, command: Any, tooltip: str
+    ) -> tk.Button:
+        button = tk.Button(
+            parent,
+            text=text,
+            command=command,
+            background="#e8ffe8",
+            activebackground="#c8f5c8",
+            foreground="#111111",
+            relief="raised",
+            padx=7,
+            pady=4,
+            font=("Segoe UI", 9),
+        )
+        ToolTip(button, tooltip)
+        return button
+
+    def _load_saved_images(self) -> None:
+        saved = self.config_data.get("images", {})
+        if not isinstance(saved, dict):
+            return
+        for frame_number in (1, 2, 3):
+            path = saved.get(str(frame_number))
+            if not isinstance(path, str) or not path:
+                continue
+            try:
+                image = Image.open(path).convert("RGBA")
+                if image.width > 0 and image.height > 0:
+                    self.frames[frame_number] = image
+                    self.frame_paths[frame_number] = path
+            except (OSError, ValueError):
+                # Отсутствующий или повреждённый файл не мешает запуску приложения.
+                continue
+
+    def _save_config(self) -> None:
+        with self._audio_lock:
+            device_index = self._requested_device
+        device_name = self._device_name_by_index.get(device_index, "") if device_index is not None else ""
+        payload = {
+            "microphone_index": device_index,
+            "microphone_name": device_name,
+            "threshold": round(float(self.threshold.get()), 2),
+            "images": {str(key): value for key, value in self.frame_paths.items()},
+        }
+        temporary_path = self.config_path.with_name(self.config_path.name + ".tmp")
+        try:
+            with temporary_path.open("w", encoding="utf-8") as handle:
+                json.dump(payload, handle, ensure_ascii=False, indent=2)
+            os.replace(temporary_path, self.config_path)
+        except OSError:
+            try:
+                temporary_path.unlink(missing_ok=True)
+            except OSError:
+                pass
+            self._set_status("Не удалось сохранить настройки рядом с приложением.")
+
+    def _schedule_save(self) -> None:
+        if self._save_job is not None:
+            try:
+                self.root.after_cancel(self._save_job)
+            except tk.TclError:
+                pass
+        self._save_job = self.root.after(350, self._save_config)
+
+    def _choose_image(self, frame_number: int) -> None:
+        titles = {
+            1: "Выберите кадр покоя",
+            2: "Выберите кадр речи",
+            3: "Выберите кадр моргания",
+        }
+        path = filedialog.askopenfilename(
+            parent=self.root,
+            title=titles[frame_number],
+            filetypes=[("Изображения PNG", "*.png"), ("Все файлы", "*.*")],
+        )
+        if not path:
+            return
+        try:
+            with Image.open(path) as source:
+                image = source.convert("RGBA")
+                if image.width < 1 or image.height < 1:
+                    raise ValueError("Пустое изображение")
+            self.frames[frame_number] = image
+            self.frame_paths[frame_number] = str(Path(path).resolve())
+            self._redraw_avatar()
+            self._schedule_save()
+            self._set_status(f"Кадр {frame_number} загружен.")
+        except (OSError, ValueError) as exc:
+            messagebox.showerror(
+                "Не удалось загрузить изображение",
+                f"Выберите корректный файл PNG.\n\nПодробности: {exc}",
+                parent=self.root,
+            )
+
+    def _reset_to_cat(self) -> None:
+        self.frames.clear()
+        self.frame_paths.clear()
+        self._blink_active = False
+        self._redraw_avatar()
+        self._schedule_save()
+        self._set_status("Встроенный котик включён.")
+
+    def _populate_devices(self, initial: bool = False) -> None:
+        old_choice = self.device_combo.get() if hasattr(self, "device_combo") else ""
+        choices: Dict[str, Optional[int]] = {"По умолчанию": None}
+        names: Dict[int, str] = {}
+        if sd is not None:
+            try:
+                devices = sd.query_devices()
+                for index, device in enumerate(devices):
+                    try:
+                        if int(device.get("max_input_channels", 0)) <= 0:
+                            continue
+                    except (TypeError, ValueError, AttributeError):
+                        continue
+                    name = str(device.get("name", f"Устройство {index}"))
+                    names[index] = name
+                    label = f"{index}: {name}"
+                    choices[label] = index
+            except Exception:
+                # Потеря доступа к списку устройств не должна завершать приложение.
+                pass
+        self._device_choices = choices
+        self._device_name_by_index = names
+        self.device_combo["values"] = tuple(choices.keys())
+
+        desired = self._selected_device_from_config() if initial else self._requested_device
+        if initial and desired not in choices.values():
+            saved_name = self.config_data.get("microphone_name")
+            if isinstance(saved_name, str) and saved_name:
+                desired = next(
+                    (idx for label, idx in choices.items() if idx is not None and label.split(": ", 1)[-1] == saved_name),
+                    None,
+                )
+        selected_label = next((label for label, idx in choices.items() if idx == desired), None)
+        if selected_label is None and old_choice in choices:
+            selected_label = old_choice
+        if selected_label is None:
+            selected_label = "По умолчанию"
+        self.device_combo.set(selected_label)
+        if not initial and selected_label in choices:
+            selected_index = choices[selected_label]
+            self._set_requested_device(selected_index)
+
+    def _selected_device_from_config(self) -> Optional[int]:
+        value = self.config_data.get("microphone_index")
+        try:
+            return int(value) if value is not None else None
+        except (TypeError, ValueError):
+            return None
+
+    def _refresh_devices(self) -> None:
+        previous = self._requested_device
+        self._populate_devices(initial=False)
+        if previous is not None and previous not in self._device_name_by_index:
+            self._set_status("Выбранный микрофон недоступен; используется устройство по умолчанию.")
+        self._schedule_save()
+
+    def _on_device_selected(self, _event: Any = None) -> None:
+        label = self.device_combo.get()
+        if label in self._device_choices:
+            self._set_requested_device(self._device_choices[label])
+            self._schedule_save()
+
+    def _set_requested_device(self, device_index: Optional[int]) -> None:
+        with self._audio_lock:
+            self._requested_device = device_index
+            self._audio_revision += 1
+        if sd is None or np is None:
+            self._set_status("Микрофон недоступен: установите необходимые библиотеки.")
+        else:
+            self._set_status("Подключение к микрофону...")
+
+    def _on_threshold_changed(self, _value: str) -> None:
+        self._draw_meter()
+        self._schedule_save()
+
+    def _start_audio_worker(self) -> None:
+        self._audio_worker_thread = threading.Thread(
+            target=self._audio_worker,
+            name="pngtuber-audio",
+            daemon=True,
+        )
+        self._audio_worker_thread.start()
+
+    def _audio_worker(self) -> None:
+        if sd is None or np is None:
+            self._audio_status_queue.put(("error", "Микрофон отключён: проверьте установку библиотек."))
+            return
+
+        while not self._audio_stop.is_set():
+            with self._audio_lock:
+                device = self._requested_device
+                revision = self._audio_revision
+            stream = None
+            try:
+                device_info = sd.query_devices(device, "input") if device is not None else sd.query_devices(kind="input")
+                try:
+                    channels = max(1, min(2, int(device_info.get("max_input_channels", 1))))
+                    sample_rate = int(device_info.get("default_samplerate", 44100))
+                except (TypeError, ValueError, AttributeError):
+                    channels, sample_rate = 1, 44100
+                if sample_rate <= 0:
+                    sample_rate = 44100
+
+                callback_failed = threading.Event()
+
+                def audio_callback(indata: Any, _frames: int, _time_info: Any, _status: Any) -> None:
+                    try:
+                        level = float(np.sqrt(np.mean(np.square(indata, dtype=np.float64))))
+                        if not math.isfinite(level):
+                            level = 0.0
+                        with self._audio_lock:
+                            self._volume = max(0.0, level)
+                    except Exception:
+                        # Запрашиваем перезапуск потока, но не выпускаем исключение из callback.
+                        callback_failed.set()
+
+                stream = sd.InputStream(
+                    device=device,
+                    channels=channels,
+                    samplerate=sample_rate,
+                    blocksize=1024,
+                    dtype="float32",
+                    callback=audio_callback,
+                )
+                stream.start()
+                label = "Микрофон работает."
+                self._audio_status_queue.put(("ok", label))
+                while not self._audio_stop.wait(0.15):
+                    with self._audio_lock:
+                        changed = revision != self._audio_revision
+                    if changed:
+                        break
+                    if callback_failed.is_set() or not stream.active:
+                        raise RuntimeError("Поток микрофона остановился")
+            except Exception:
+                self._audio_status_queue.put(
+                    ("error", "Не удалось открыть микрофон; повторная попытка через несколько секунд.")
+                )
+                self._audio_stop.wait(2.0)
+            finally:
+                if stream is not None:
+                    try:
+                        stream.stop()
+                    except Exception:
+                        pass
+                    try:
+                        stream.close()
+                    except Exception:
+                        pass
+
+    def _poll_audio_status(self) -> None:
+        if self._closing:
+            return
+        try:
+            while True:
+                _kind, message = self._audio_status_queue.get_nowait()
+                self._set_status(message)
+        except queue.Empty:
+            pass
+        with self._audio_lock:
+            level = self._volume
+        self._volume = level
+        self._draw_meter()
+        self.root.after(250, self._poll_audio_status)
+
+    def _set_status(self, text: str) -> None:
+        self._audio_status = text
+        if hasattr(self, "status_label"):
+            try:
+                self.status_label.configure(text=text)
+            except tk.TclError:
+                pass
+
+    def _on_key_press(self, event: Any) -> Optional[str]:
+        keysym = str(getattr(event, "keysym", "")).lower()
+        keycode = getattr(event, "keycode", None)
+        if keysym in ("h", "р", "cyrillic_er") or keycode == 72:
+            self._toggle_panel()
+            return "break"
+        return None
+
+    def _toggle_panel(self) -> None:
+        ToolTip.hide_all()
+        if self._visible_panel:
+            self.panel.pack_forget()
+            self._visible_panel = False
+        else:
+            self.panel.pack(side="bottom", fill="x")
+            self._visible_panel = True
+        self._redraw_avatar()
+
+    def _on_root_configure(self, event: Any) -> None:
+        if event.widget is self.root:
+            self._schedule_redraw()
+
+    def _on_canvas_configure(self, _event: Any) -> None:
+        self._schedule_redraw()
+        self._draw_meter()
+
+    def _schedule_redraw(self) -> None:
+        if self._redraw_job is not None:
+            try:
+                self.root.after_cancel(self._redraw_job)
+            except tk.TclError:
+                pass
+        self._redraw_job = self.root.after(35, self._redraw_avatar)
+
+    def _draw_meter(self) -> None:
+        if not hasattr(self, "meter"):
+            return
+        try:
+            width = self.meter.winfo_width()
+            height = self.meter.winfo_height()
+            if width < 8 or height < 8:
+                return
+            self.meter.delete("all")
+            level = min(1.0, max(0.0, self._volume * 5.0))
+            # RMS отображается как уровень * 5, а порог речи равен RMS * 500.
+            # Поэтому координата маркера на той же шкале равна значению порога / 100.
+            threshold = min(1.0, max(0.0, float(self.threshold.get()) / 100.0))
+            fill_width = int((width - 2) * level)
+            self.meter.create_rectangle(1, 1, 1 + fill_width, height - 1, fill="#12a312", outline="")
+            mark_x = 1 + int((width - 2) * threshold)
+            self.meter.create_line(mark_x, 0, mark_x, height, fill="#c02020", width=2)
+        except (tk.TclError, ValueError):
+            pass
+
+    def _tick(self) -> None:
+        if self._closing:
+            return
+        now = time.monotonic()
+        with self._audio_lock:
+            volume = self._volume
+        is_talking = volume * 500.0 > float(self.threshold.get())
+        if is_talking and not self._talking:
+            self._bounce_started = now
+            self._blink_active = False
+        self._talking = is_talking
+
+        if not is_talking:
+            if self._blink_active and now >= self._blink_until:
+                self._blink_active = False
+                self._next_blink = now + 1.5 + ((now * 17.0) % 0.5)
+            elif not self._blink_active and now >= self._next_blink:
+                self._blink_active = True
+                self._blink_until = now + 0.15
+        else:
+            self._blink_active = False
+
+        self._redraw_avatar()
+        self.root.after(40, self._tick)
+
+    def _redraw_avatar(self) -> None:
+        self._redraw_job = None
+        if self._closing:
+            return
+        try:
+            width = max(1, self.canvas.winfo_width())
+            height = max(1, self.canvas.winfo_height())
+            self.canvas.delete("avatar")
+            now = time.monotonic()
+            bounce = 0.0
+            if self._talking:
+                elapsed = now - self._bounce_started
+                if 0.0 <= elapsed <= 0.30:
+                    bounce = -7.0 * math.sin(math.pi * elapsed / 0.30)
+            if self.frames:
+                self._draw_custom_avatar(width, height, bounce)
+            else:
+                self._draw_cat(width, height, bounce)
+        except tk.TclError:
+            pass
+
+    def _draw_custom_avatar(self, width: int, height: int, bounce: float) -> None:
+        if self._talking:
+            image = self.frames.get(2) or self.frames.get(1) or self.frames.get(3)
+        elif self._blink_active and 3 in self.frames:
+            image = self.frames[3]
+        else:
+            image = self.frames.get(1) or self.frames.get(2) or self.frames.get(3)
+        if image is None:
+            self._draw_cat(width, height, bounce)
+            return
+
+        breathing = self._blink_active and not self._talking and 3 not in self.frames
+        target_w = max(1, int(width * 0.78))
+        target_h = max(1, int(height * 0.86))
+        scale = min(target_w / image.width, target_h / image.height)
+        new_width = max(1, int(image.width * scale))
+        new_height = max(1, int(image.height * scale))
+        if breathing:
+            new_height = max(1, new_height - 3)
+        resized = image.resize((new_width, new_height), Image.Resampling.LANCZOS)
+        self._photo_image = ImageTk.PhotoImage(resized, master=self.root)
+        vertical_offset = 2.5 if breathing else 0.0
+        self.canvas.create_image(
+            width / 2,
+            height / 2 + bounce + vertical_offset,
+            image=self._photo_image,
+            anchor="center",
+            tags="avatar",
+        )
+
+    def _draw_cat(self, width: int, height: int, bounce: float) -> None:
+        # Координаты рисунка заданы относительно центра головы и масштабируются по размеру холста.
+        scale = min(width / 430.0, height / 390.0, 1.35)
+        cx = width / 2.0
+        cy = height / 2.0 + 10.0 * scale + bounce
+        blink = self._blink_active and not self._talking
+
+        def point(x: float, y: float) -> Tuple[float, float]:
+            return cx + x * scale, cy + y * scale
+
+        def polygon(points: Tuple[Tuple[float, float], ...], fill: str, outline: str, line: float = 3) -> None:
+            coords = [coordinate for p in points for coordinate in point(*p)]
+            self.canvas.create_polygon(
+                *coords,
+                fill=fill,
+                outline=outline,
+                width=max(1, line * scale),
+                joinstyle="round",
+                tags="avatar",
+            )
+
+        def line(points: Tuple[Tuple[float, float], ...], color: str, line_width: float = 3, smooth: bool = False) -> None:
+            coords = [coordinate for p in points for coordinate in point(*p)]
+            self.canvas.create_line(
+                *coords,
+                fill=color,
+                width=max(1, line_width * scale),
+                capstyle="round",
+                joinstyle="round",
+                smooth=smooth,
+                splinesteps=16,
+                tags="avatar",
+            )
+
+        outline = "#4B4B4B"
+        fur = "#808080"
+        # Уши находятся позади головы.
+        polygon(((-119, -56), (-111, -150), (-43, -94)), fur, outline, 4)
+        polygon(((119, -56), (111, -150), (43, -94)), fur, outline, 4)
+        polygon(((-104, -83), (-101, -130), (-68, -98)), "#E88FA2", "#B96578", 2)
+        polygon(((104, -83), (101, -130), (68, -98)), "#E88FA2", "#B96578", 2)
+
+        x1, y1 = point(-133, -101)
+        x2, y2 = point(133, 133)
+        self.canvas.create_oval(
+            x1, y1, x2, y2,
+            fill=fur,
+            outline=outline,
+            width=max(2, 4 * scale),
+            tags="avatar",
+        )
+
+        # Слегка наклонённые узкие оранжевые глаза и хитрые верхние веки.
+        if blink:
+            line(((-91, -22), (-70, -27), (-48, -24), (-31, -19)), outline, 5)
+            line(((31, -19), (48, -24), (70, -27), (91, -22)), outline, 5)
+        else:
+            polygon(((-98, -31), (-78, -43), (-48, -39), (-28, -26), (-48, -18), (-78, -19)), "#FF8C00", outline, 2.5)
+            polygon(((98, -31), (78, -43), (48, -39), (28, -26), (48, -18), (78, -19)), "#FF8C00", outline, 2.5)
+            # Вертикальные зрачки, смещённые к переносице.
+            left_pupil = point(-57, -30)
+            right_pupil = point(57, -30)
+            radius_x, radius_y = 4.3 * scale, 9.0 * scale
+            self.canvas.create_oval(
+                left_pupil[0] - radius_x, left_pupil[1] - radius_y,
+                left_pupil[0] + radius_x, left_pupil[1] + radius_y,
+                fill="#24180A", outline="", tags="avatar",
+            )
+            self.canvas.create_oval(
+                right_pupil[0] - radius_x, right_pupil[1] - radius_y,
+                right_pupil[0] + radius_x, right_pupil[1] + radius_y,
+                fill="#24180A", outline="", tags="avatar",
+            )
+            line(((-105, -36), (-78, -52), (-48, -48), (-28, -35)), outline, 5)
+            line(((105, -36), (78, -52), (48, -48), (28, -35)), outline, 5)
+
+        # Нос и небольшая переносица.
+        polygon(((-11, 1), (11, 1), (0, 12)), "#E88FA2", "#704650", 1.7)
+        line(((0, 12), (0, 22)), outline, 2)
+        if self._talking:
+            # Открытый радостный рот с язычком в момент речи.
+            mouth_x1, mouth_y1 = point(-26, 21)
+            mouth_x2, mouth_y2 = point(26, 68)
+            self.canvas.create_oval(
+                mouth_x1, mouth_y1, mouth_x2, mouth_y2,
+                fill="#4A1820", outline=outline, width=max(1, 2 * scale), tags="avatar",
+            )
+            tongue_x1, tongue_y1 = point(-12, 48)
+            tongue_x2, tongue_y2 = point(12, 64)
+            self.canvas.create_oval(
+                tongue_x1, tongue_y1, tongue_x2, tongue_y2,
+                fill="#F07D91", outline="", tags="avatar",
+            )
+        else:
+            # Закрытая лукавая улыбка.
+            line(((-3, 22), (8, 34), (21, 38), (34, 33), (40, 27)), "#3E2525", 3.2, True)
+            line(((-3, 22), (-13, 28), (-22, 27)), "#3E2525", 2.4)
+
+        # Усы, небольшие точки-луковицы и блики придают мордочке объём.
+        line(((-36, 20), (-66, 13), (-94, 17)), "#555555", 2)
+        line(((-36, 29), (-68, 31), (-91, 40)), "#555555", 2)
+        line(((36, 20), (66, 13), (94, 17)), "#555555", 2)
+        line(((36, 29), (68, 31), (91, 40)), "#555555", 2)
+        for x, y in ((-34, 18), (-29, 27), (29, 27), (34, 18)):
+            px, py = point(x, y)
+            r = 1.8 * scale
+            self.canvas.create_oval(px - r, py - r, px + r, py + r, fill="#5C5C5C", outline="", tags="avatar")
+
+    def close(self) -> None:
+        if self._closing:
+            return
+        self._closing = True
+        if self._save_job is not None:
+            try:
+                self.root.after_cancel(self._save_job)
+            except tk.TclError:
+                pass
+        self._audio_stop.set()
+        self._save_config()
+        try:
+            self.root.destroy()
+        except tk.TclError:
+            pass
+
+
+def main() -> None:
+    root = tk.Tk()
+    PngTuberApp(root)
+    root.mainloop()
+
+
+if __name__ == "__main__":
+    main()
