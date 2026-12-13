@@ -13,6 +13,7 @@ on:
       - assets/pngtuber_icon.ico
       - assets/pngtuber_icon.png
       - installer/pngtuber.iss
+      - installer/sign.ps1
       - .github/workflows/build-windows.yml
   workflow_dispatch:
 
@@ -45,12 +46,26 @@ jobs:
           --add-data "assets/santa_blink.png;assets"
           pngtuber_santa.py
 
+      - name: Подписать основное приложение (если сертификат настроен)
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE_PFX_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_PFX_BASE64 }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: pwsh -File installer\sign.ps1 -Path dist\pngtuber.exe
+
       - name: Установить Inno Setup
         run: choco install innosetup --yes --no-progress
 
       - name: Собрать установщик Windows
         run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\pngtuber.iss'
         shell: pwsh
+
+      - name: Подписать установщик (если сертификат настроен)
+        shell: pwsh
+        env:
+          WINDOWS_CERTIFICATE_PFX_BASE64: ${{ secrets.WINDOWS_CERTIFICATE_PFX_BASE64 }}
+          WINDOWS_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
+        run: pwsh -File installer\sign.ps1 -Path dist\pngtuber_setup.exe
 
       - name: Проверить собранные файлы
         run: |
