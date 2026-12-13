@@ -61,4 +61,96 @@
       showState(stateNames[selectedIndex], selectedIndex);
     }, 2800);
   }
+
+  const latestRelease = document.querySelector('#latest-release');
+  const archive = document.querySelector('#release-archive');
+  const releaseDate = (value) => {
+    const date = new Date(`${value}T00:00:00`);
+    return Number.isNaN(date.getTime())
+      ? value
+      : new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+  };
+
+  function makeTextElement(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    element.textContent = text;
+    return element;
+  }
+
+  function downloadLink(release, className, label) {
+    const link = document.createElement('a');
+    link.className = className;
+    link.href = release.download_url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.append(document.createTextNode(label));
+    const arrow = document.createElement('span');
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = ' ↓';
+    link.append(arrow);
+    return link;
+  }
+
+  function renderLatestRelease(release) {
+    document.querySelector('#latest-release-version').textContent = `PNGТубер ${release.version}`;
+    document.querySelector('#latest-release-title').textContent = release.title;
+    document.querySelector('#latest-release-summary').textContent = release.summary;
+    document.querySelector('#latest-release-date').textContent = releaseDate(release.date);
+    document.querySelector('#latest-release-date').dateTime = release.date;
+    const list = document.querySelector('#latest-release-changes');
+    list.replaceChildren();
+    release.changes.forEach((change) => list.append(makeTextElement('li', '', change)));
+    const download = document.querySelector('#latest-release-download');
+    download.href = release.download_url;
+  }
+
+  function renderArchive(releases, latestVersion) {
+    archive.replaceChildren();
+    document.querySelector('#archive-count').textContent = `${releases.length} ${releases.length === 1 ? 'выпуск' : 'выпусков'}`;
+    releases.forEach((release) => {
+      const isLatest = release.version === latestVersion;
+      const card = document.createElement('article');
+      card.className = `archive-card${isLatest ? ' is-current' : ''}`;
+      const info = document.createElement('div');
+      info.className = 'archive-info';
+      const eyebrow = makeTextElement('span', 'archive-version', `Версия ${release.version}`);
+      const heading = makeTextElement('h4', '', release.title);
+      const summary = makeTextElement('p', 'archive-summary', release.summary);
+      const date = makeTextElement('time', 'archive-date', releaseDate(release.date));
+      date.dateTime = release.date;
+      info.append(eyebrow, heading, summary, date);
+      card.append(info, downloadLink(release, 'archive-download', isLatest ? 'Скачать текущую' : 'Скачать версию'));
+      archive.append(card);
+    });
+  }
+
+  async function loadReleaseHistory() {
+    if (!latestRelease || !archive) return;
+    try {
+      const response = await fetch(`versions.json?v=${Date.now()}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error('Не удалось загрузить список версий.');
+      const catalog = await response.json();
+      if (!Array.isArray(catalog.releases) || !catalog.releases.length) throw new Error('Список выпусков пока пуст.');
+      const releases = catalog.releases.filter((release) => {
+        const url = new URL(release.download_url);
+        return /^\d+\.\d+\.\d+$/.test(release.version)
+          && release.title && release.summary && Array.isArray(release.changes)
+          && /^\d{4}-\d{2}-\d{2}$/.test(release.date)
+          && url.protocol === 'https:'
+          && url.hostname === 'github.com'
+          && url.pathname.startsWith('/artkot958-sys/yjdfz-buhf/releases/download/');
+      });
+      const latest = releases.find((release) => release.version === catalog.latest_version);
+      if (!latest) throw new Error('Не найдена информация о последней версии.');
+      renderLatestRelease(latest);
+      renderArchive(releases, catalog.latest_version);
+    } catch (error) {
+      document.querySelector('#latest-release-title').textContent = 'Не удалось загрузить список версий';
+      document.querySelector('#latest-release-summary').textContent = 'Попробуй обновить страницу или открой загрузки на GitHub.';
+      archive.replaceChildren(makeTextElement('p', 'archive-loading', 'Архив версий временно недоступен.'));
+    }
+  }
+
+  loadReleaseHistory();
 })();

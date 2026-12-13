@@ -8,6 +8,7 @@ on:
       - index.html
       - styles.css
       - app.js
+      - versions.json
       - assets/pngtuber_icon.png
       - assets/gray_cat_idle.png
       - assets/gray_cat_talk.png
@@ -40,7 +41,7 @@ jobs:
       - name: Подготовить статический сайт
         run: |
           mkdir -p _site/assets
-          cp index.html styles.css app.js _site/
+          cp index.html styles.css app.js versions.json _site/
           cp assets/pngtuber_icon.png assets/gray_cat_idle.png assets/gray_cat_talk.png assets/gray_cat_blink.png _site/assets/
 
       - name: Загрузить файлы сайта
