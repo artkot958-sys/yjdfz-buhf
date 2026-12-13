@@ -120,7 +120,6 @@ class AdminPanel:
         metrics = [
             ("pngtuber.exe", "Скачивания приложения"),
             ("pngtuber_setup.exe", "Скачивания установщика"),
-            ("pngtuber_santa.exe", "Скачивания версии с новогодним котом"),
             ("active", "Активные пользователи сейчас"),
         ]
         for index, (key, heading) in enumerate(metrics):
@@ -164,7 +163,12 @@ class AdminPanel:
         try:
             with urlopen(request, timeout=12) as response:
                 release = json.loads(response.read().decode("utf-8"))
-            counts = {asset.get("name"): int(asset.get("download_count", 0)) for asset in release.get("assets", [])}
+            tracked_assets = {"pngtuber.exe", "pngtuber_setup.exe"}
+            counts = {
+                asset.get("name"): int(asset.get("download_count", 0))
+                for asset in release.get("assets", [])
+                if asset.get("name") in tracked_assets
+            }
             timestamp = release.get("published_at") or release.get("created_at") or ""
             self.root.after(0, lambda: self._show_counts(counts, timestamp))
         except (HTTPError, URLError, TimeoutError, OSError, ValueError, TypeError) as error:
