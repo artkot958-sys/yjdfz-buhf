@@ -14,6 +14,7 @@ on:
       - assets/pngtuber_icon.ico
       - assets/pngtuber_icon.png
       - installer/pngtuber.iss
+      - installer/admin_panel.iss
       - installer/sign.ps1
       - .github/workflows/build-windows.yml
   workflow_dispatch:
@@ -60,8 +61,12 @@ jobs:
       - name: Установить Inno Setup
         run: choco install innosetup --yes --no-progress
 
-      - name: Собрать установщик Windows
+      - name: Собрать установщик основного PNGТубера
         run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\pngtuber.iss'
+        shell: pwsh
+
+      - name: Собрать установщик админ-панели
+        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" installer\admin_panel.iss'
         shell: pwsh
 
       - name: Подписать установщик (если сертификат настроен)
@@ -75,6 +80,7 @@ jobs:
         run: |
           if (!(Test-Path "dist/pngtuber.exe")) { throw "Файл dist/pngtuber.exe не создан" }
           if (!(Test-Path "dist/pngtuber_admin.exe")) { throw "Файл dist/pngtuber_admin.exe не создан" }
+          if (!(Test-Path "dist/pngtuber_admin_setup.exe")) { throw "Файл dist/pngtuber_admin_setup.exe не создан" }
           if (!(Test-Path "dist/pngtuber_santa.exe")) { throw "Файл dist/pngtuber_santa.exe не создан" }
           if (!(Test-Path "dist/pngtuber_setup.exe")) { throw "Файл dist/pngtuber_setup.exe не создан" }
         shell: pwsh
@@ -84,6 +90,14 @@ jobs:
         with:
           name: pngtuber-admin-windows
           path: dist/pngtuber_admin.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Опубликовать установщик админ-панели отдельным артефактом сборки
+        uses: actions/upload-artifact@v4
+        with:
+          name: pngtuber-admin-installer-windows
+          path: dist/pngtuber_admin_setup.exe
           if-no-files-found: error
           retention-days: 30
 
