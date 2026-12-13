@@ -38,7 +38,7 @@ INDEX = """<!doctype html>
 
 <div class="card" style="border-color:#ffd84d">
  <h2>⬇ Всё сразу</h2>
- <p class="m">3 обложки + 3 лёгких видео + метаданные · ZIP</p>
+ <p class="m">4 обложки + 4 лёгких видео + метаданные · ZIP</p>
  <a class="btn" href="all_videos_pack.zip?download">⬇ Скачать архив <span class="meta">ZIP</span></a>
 </div>
 

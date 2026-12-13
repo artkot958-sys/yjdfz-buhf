@@ -207,3 +207,64 @@ sea animals for kids, ocean animals, under the sea, fish for kids, octopus, crab
 **Текст под пост:** `Which sea friend is your favourite? 🐠🐙🦀🐢🐬`
 
 **Музыка:** 116 BPM, соль мажор, steel-drum + «пузырьковый» ритм (`tools/make_music_ocean.py`)
+
+---
+
+# Space Dance Party — AI video #4
+
+**Файлы**
+- `space_dance_party.mp4` — 1920×1080, 30 fps, 1 мин 08 с
+- `space_dance_party_web.mp4` — облегчённая версия (17 МБ)
+- `cover_space.jpg` — обложка 1280×720
+
+### Название
+```
+Space Dance Party 🚀 Countdown & Planets for Kids | Astronaut, Alien, Stars
+```
+
+Альтернативные:
+- `Blast Off! Space Dance Party for Kids 🚀 Learn Space Words (English)`
+- `Rocket, Alien & Moon Dance 🚀 Space Song for Toddlers`
+
+### Описание
+```
+🚀 3, 2, 1… BLAST OFF! Welcome to the Space Dance Party!
+
+Put on your space suit and fly with six new friends: a rocket, an astronaut,
+a friendly little alien, a twinkling star, a ringed planet and the sleepy Moon!
+
+In this cheerful English video for kids and toddlers, your little one will:
+• count down 3-2-1 and learn space words (rocket, astronaut, planet, moon, star)
+• count five twinkling stars, one to five
+• practise greetings: "Hello, alien friend!"
+• spin round and round with the planet
+• finish with a dance party on the Moon and a rocket flight home
+
+⏱ Chapters
+00:00 Blast off — welcome to space
+00:09 The Rocket — whoosh!
+00:15 The Astronaut — floating!
+00:23 The Alien — hello!
+00:29 The Star — twinkle, twinkle!
+00:38 The Planet — round and round
+00:43 The Moon — goodnight!
+00:50 Everybody Dance! (on the Moon)
+01:00 Goodnight, space friends
+
+Great for toddlers, preschoolers, kindergarten and first English lessons.
+👍 Like and subscribe for more dance parties!
+
+#SpaceForKids #KidsSongs #PlanetsForKids #Astronaut #ToddlerLearning
+```
+
+### Теги
+```
+space for kids, planets for kids, rocket for kids, astronaut, alien, moon, stars, countdown 3 2 1, learn space words, space song, kids songs, dance party for kids, toddler learning video, preschool learning, esl for kids, learn english for toddlers, solar system for kids, nursery rhymes, kindergarten video, space dance
+```
+
+### Shorts / Reels
+**Заголовок:** `3-2-1 BLAST OFF! 🚀 Space dance #shorts`
+**Хэштеги:** `#shorts #space #kids #rocket #toddlerlearning #danceforkids`
+**Текст под пост:** `Ready for takeoff? Comment your favourite: rocket 🚀 alien 👽 star ⭐`
+
+**Музыка:** 122 BPM, ля минор→мажорная прогрессия, «колокольчики» и sci-fi арпеджио (`tools/make_music_space.py`)

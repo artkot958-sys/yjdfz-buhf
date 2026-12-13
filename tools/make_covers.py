@@ -73,3 +73,17 @@ f = font(30)
 d.text((W / 2, 281), sub, font=f, fill=(255, 255, 255), anchor="mm")
 oc.convert("RGB").save("output/cover_ocean.jpg", quality=92)
 print("cover_ocean.jpg")
+
+
+# ---------------- 4) space ----------------
+sp = Image.open("output/space_thumbnail.jpg").convert("RGB").resize((W, H), Image.LANCZOS)
+sp = band(sp, 336, 246)
+text_block(sp, ["SPACE DANCE", "PARTY"], 22, [(190, 225, 255), (255, 255, 255)], sizes=(104, 104))
+d = ImageDraw.Draw(sp)
+d.rounded_rectangle([W / 2 - 330, 250, W / 2 + 330, 316], radius=33,
+                    fill=(246, 140, 40, 255), outline=(255, 255, 255), width=7)
+sub = "ROCKET • ASTRONAUT • ALIEN • STAR"
+f = font(29)
+d.text((W / 2, 280), sub, font=f, fill=(255, 255, 255), anchor="mm")
+sp.convert("RGB").save("output/cover_space.jpg", quality=92)
+print("cover_space.jpg")
