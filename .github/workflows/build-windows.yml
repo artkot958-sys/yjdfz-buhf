@@ -7,6 +7,7 @@ on:
     paths:
       - pngtuber.py
       - pngtuber_santa.py
+      - admin_panel.py
       - assets/santa_idle.png
       - assets/santa_talk.png
       - assets/santa_blink.png
@@ -37,6 +38,9 @@ jobs:
 
       - name: Собрать основное приложение с иконкой
         run: pyinstaller --onefile --noconsole --icon assets/pngtuber_icon.ico pngtuber.py
+
+      - name: Собрать отдельную админ-панель
+        run: pyinstaller --onefile --noconsole --name pngtuber_admin --icon assets/pngtuber_icon.ico admin_panel.py
 
       - name: Собрать приложение с новогодним котом
         run: >-
@@ -70,9 +74,18 @@ jobs:
       - name: Проверить собранные файлы
         run: |
           if (!(Test-Path "dist/pngtuber.exe")) { throw "Файл dist/pngtuber.exe не создан" }
+          if (!(Test-Path "dist/pngtuber_admin.exe")) { throw "Файл dist/pngtuber_admin.exe не создан" }
           if (!(Test-Path "dist/pngtuber_santa.exe")) { throw "Файл dist/pngtuber_santa.exe не создан" }
           if (!(Test-Path "dist/pngtuber_setup.exe")) { throw "Файл dist/pngtuber_setup.exe не создан" }
         shell: pwsh
+
+      - name: Опубликовать админ-панель отдельным артефактом сборки
+        uses: actions/upload-artifact@v4
+        with:
+          name: pngtuber-admin-windows
+          path: dist/pngtuber_admin.exe
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Опубликовать установщик как артефакт
         uses: actions/upload-artifact@v4
