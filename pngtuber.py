@@ -839,6 +839,28 @@ class PngTuberApp:
                 tags="avatar",
             )
 
+        # Объёмная светлая переносица и две мягкие подушечки усов.
+        muzzle_a = point(-43, 21)
+        muzzle_b = point(43, 78)
+        self.canvas.create_oval(
+            muzzle_a[0], muzzle_a[1], muzzle_b[0], muzzle_b[1],
+            fill="#909095",
+            outline="#77777D",
+            width=max(1, 1.2 * scale),
+            tags="avatar",
+        )
+        for mx in (-22, 22):
+            pad_a = point(mx - 19, 34)
+            pad_b = point(mx + 19, 61)
+            self.canvas.create_oval(
+                pad_a[0], pad_a[1], pad_b[0], pad_b[1],
+                fill="#A5A5A8",
+                outline="#85858A",
+                width=max(1, 0.9 * scale),
+                tags="avatar",
+            )
+        line(((-29, 79), (0, 86), (29, 79)), "#6C6C72", 1.8, True)
+
         # Прищуренные янтарные глаза, тёмные вертикальные зрачки и блики.
         if blink:
             line(((-92, -26), (-70, -32), (-49, -29), (-30, -22)), outline, 5)
