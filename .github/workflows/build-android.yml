@@ -55,7 +55,7 @@ jobs:
               tail -n 100 "$RUNNER_TEMP/gradle-build.log"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-            ERROR_LINES=$(tail -n 35 "$RUNNER_TEMP/gradle-build.log" | awk '{ printf "%s | ", $0 }' | cut -c1-5000 | sed 's/%/%25/g; s/::/%3A%3A/g')
+            ERROR_LINES=$(sed -n '/^FAILURE:/,$p' "$RUNNER_TEMP/gradle-build.log" | head -n 20 | awk '{ printf "%s | ", $0 }' | cut -c1-5000 | sed 's/%/%25/g; s/::/%3A%3A/g')
             echo "::error title=Gradle build details::$ERROR_LINES"
           fi
           exit "$BUILD_STATUS"
