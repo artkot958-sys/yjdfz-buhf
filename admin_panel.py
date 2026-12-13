@@ -177,7 +177,7 @@ class AdminPanel:
     def _show_counts(self, counts: dict[str, int], timestamp: str) -> None:
         if not self.root.winfo_exists() or not hasattr(self, "metric_labels"):
             return
-        for name in ("pngtuber.exe", "pngtuber_setup.exe", "pngtuber_santa.exe"):
+        for name in ("pngtuber.exe", "pngtuber_setup.exe"):
             self.metric_labels[name].configure(text=f"{counts.get(name, 0):,}".replace(",", " "))
         self.metric_labels["active"].configure(text="—")
         if timestamp:
