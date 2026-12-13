@@ -110,11 +110,21 @@
 
   function renderArchive(releases, latestVersion) {
     archive.replaceChildren();
-    document.querySelector('#archive-count').textContent = `${releases.length} ${releases.length === 1 ? 'выпуск' : 'выпусков'}`;
-    releases.forEach((release) => {
-      const isLatest = release.version === latestVersion;
+    const previousReleases = releases.filter((release) => release.version !== latestVersion);
+    const count = previousReleases.length;
+    const countWord = count % 10 === 1 && count % 100 !== 11
+      ? 'версия'
+      : count % 10 >= 2 && count % 10 <= 4 && (count % 100 < 12 || count % 100 > 14)
+        ? 'версии'
+        : 'версий';
+    document.querySelector('#archive-count').textContent = `${count} ${countWord}`;
+    if (!count) {
+      archive.append(makeTextElement('p', 'archive-loading', 'Предыдущих выпусков пока нет. После следующих обновлений установщики появятся здесь.'));
+      return;
+    }
+    previousReleases.forEach((release) => {
       const card = document.createElement('article');
-      card.className = `archive-card${isLatest ? ' is-current' : ''}`;
+      card.className = 'archive-card';
       const info = document.createElement('div');
       info.className = 'archive-info';
       const eyebrow = makeTextElement('span', 'archive-version', `Версия ${release.version}`);
