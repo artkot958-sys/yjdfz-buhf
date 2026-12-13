@@ -73,12 +73,12 @@ class ToolTip:
                 self.window,
                 text=self.text,
                 justify="left",
-                background="#fff9c4",
-                foreground="#222222",
+                background="#303740",
+                foreground="#F4F6F8",
                 relief="solid",
                 borderwidth=1,
-                padx=7,
-                pady=4,
+                padx=9,
+                pady=5,
                 font=("Segoe UI", 9),
             )
             label.pack()
@@ -104,8 +104,8 @@ class PngTuberApp:
         self.root = root
         self.root.title("PNGТубер — аватар для OBS")
         self.root.configure(background=CHROMA_GREEN)
-        self.root.minsize(520, 540)
-        self.root.geometry("760x820")
+        self.root.minsize(620, 680)
+        self.root.geometry("860x900")
         self.root.protocol("WM_DELETE_WINDOW", self.close)
 
         self.config_path = application_directory() / CONFIG_NAME
@@ -161,6 +161,7 @@ class PngTuberApp:
             return {}
 
     def _build_ui(self) -> None:
+        # Чистая зелёная область аватара остаётся отдельной от тёмной панели.
         self.canvas = tk.Canvas(
             self.root,
             background=CHROMA_GREEN,
@@ -170,103 +171,177 @@ class PngTuberApp:
         self.canvas.pack(side="top", fill="both", expand=True)
         self.canvas.bind("<Configure>", self._on_canvas_configure, add="+")
 
-        self.panel = tk.Frame(self.root, background=CHROMA_GREEN, padx=10, pady=8)
-        self.panel.pack(side="bottom", fill="x")
-
+        ui = {
+            "panel": "#171B20",
+            "card": "#242A31",
+            "card2": "#2D343D",
+            "edge": "#3A424C",
+            "text": "#F4F6F8",
+            "muted": "#AEB7C2",
+            "accent": "#FF9A2E",
+            "green": "#35D06F",
+        }
+        self.ui_colors = ui
         style = ttk.Style(self.root)
         try:
             style.theme_use("clam")
         except tk.TclError:
             pass
-        style.configure("TCombobox", padding=4)
-        style.configure("TProgressbar", troughcolor="#d8ffd8", background="#009900")
+        style.configure(
+            "Dark.TCombobox",
+            fieldbackground=ui["card2"],
+            background=ui["card2"],
+            foreground=ui["text"],
+            arrowcolor=ui["accent"],
+            bordercolor=ui["edge"],
+            lightcolor=ui["edge"],
+            darkcolor=ui["edge"],
+            padding=(8, 6),
+        )
+        style.map(
+            "Dark.TCombobox",
+            fieldbackground=[("readonly", ui["card2"])],
+            foreground=[("readonly", ui["text"])],
+            selectbackground=[("readonly", ui["card2"])],
+            selectforeground=[("readonly", ui["text"])],
+        )
 
-        image_row = tk.Frame(self.panel, background=CHROMA_GREEN)
-        image_row.pack(fill="x", pady=(0, 7))
+        self.panel = tk.Frame(
+            self.root,
+            background=ui["panel"],
+            padx=14,
+            pady=10,
+            highlightthickness=1,
+            highlightbackground="#30363E",
+        )
+        self.panel.pack(side="bottom", fill="x")
+
+        header = tk.Frame(self.panel, background=ui["panel"])
+        header.pack(fill="x", pady=(0, 9))
+        title_block = tk.Frame(header, background=ui["panel"])
+        title_block.pack(side="left", fill="x", expand=True)
+        tk.Label(
+            title_block,
+            text="СТУДИЯ АВАТАРА",
+            background=ui["panel"],
+            foreground=ui["text"],
+            font=("Segoe UI", 12, "bold"),
+            anchor="w",
+        ).pack(anchor="w")
+        tk.Label(
+            title_block,
+            text="Серый котик · хромакей для OBS",
+            background=ui["panel"],
+            foreground=ui["muted"],
+            font=("Segoe UI", 9),
+            anchor="w",
+        ).pack(anchor="w", pady=(1, 0))
+        self._make_button(
+            header,
+            "Скрыть панель  ·  H",
+            self._toggle_panel,
+            "Спрятать управление и оставить только аватар на зелёном фоне.",
+        ).pack(side="right", padx=(12, 0))
+
+        # Кадры вынесены в отдельную карточку, чтобы их было проще находить.
+        frames_card = tk.Frame(self.panel, background=ui["card"], padx=10, pady=8)
+        frames_card.pack(fill="x", pady=(0, 8))
+        tk.Label(
+            frames_card,
+            text="КАДРЫ АВАТАРА",
+            background=ui["card"],
+            foreground=ui["accent"],
+            font=("Segoe UI", 8, "bold"),
+            anchor="w",
+        ).pack(fill="x", pady=(0, 6))
+        image_row = tk.Frame(frames_card, background=ui["card"])
+        image_row.pack(fill="x")
         self._make_button(
             image_row,
             "Кадр 1: Молчит",
             lambda: self._choose_image(1),
             "Загрузить PNG-кадр для состояния покоя.",
-        ).pack(side="left", padx=(0, 5), fill="x", expand=True)
+        ).pack(side="left", padx=(0, 4), fill="x", expand=True)
         self._make_button(
             image_row,
             "Кадр 2: Говорит",
             lambda: self._choose_image(2),
             "Загрузить PNG-кадр, который показывается при обнаружении речи.",
-        ).pack(side="left", padx=5, fill="x", expand=True)
+        ).pack(side="left", padx=4, fill="x", expand=True)
         self._make_button(
             image_row,
             "Кадр 3: Моргает (необязательно)",
             lambda: self._choose_image(3),
             "Необязательный PNG-кадр закрытых глаз для анимации моргания.",
-        ).pack(side="left", padx=(5, 0), fill="x", expand=True)
+        ).pack(side="left", padx=(4, 0), fill="x", expand=True)
 
-        action_row = tk.Frame(self.panel, background=CHROMA_GREEN)
-        action_row.pack(fill="x", pady=(0, 8))
+        actions = tk.Frame(self.panel, background=ui["panel"])
+        actions.pack(fill="x", pady=(0, 8))
         self._make_button(
-            action_row,
+            actions,
             "Сбросить на котика",
             self._reset_to_cat,
             "Удалить выбранные кадры и вернуть встроенного векторного котика.",
+            accent=True,
         ).pack(side="left")
         self._make_button(
-            action_row,
+            actions,
             "Обновить микрофоны",
             self._refresh_devices,
             "Повторно найти доступные устройства ввода звука.",
         ).pack(side="left", padx=(7, 0))
-        self._make_button(
-            action_row,
-            "Скрыть панель (H)",
-            self._toggle_panel,
-            "Скрыть или показать панель управления клавишей H.",
-        ).pack(side="right")
 
-        device_row = tk.Frame(self.panel, background=CHROMA_GREEN)
-        device_row.pack(fill="x", pady=(0, 6))
+        controls = tk.Frame(self.panel, background=ui["card"], padx=10, pady=8)
+        controls.pack(fill="x")
+        device_row = tk.Frame(controls, background=ui["card"])
+        device_row.pack(fill="x", pady=(0, 7))
         tk.Label(
             device_row,
-            text="Микрофон:",
-            background=CHROMA_GREEN,
-            foreground="#111111",
-            font=("Segoe UI", 10, "bold"),
-        ).pack(side="left", padx=(0, 8))
-        self.device_combo = ttk.Combobox(device_row, state="readonly", width=48)
+            text="МИКРОФОН",
+            background=ui["card"],
+            foreground=ui["muted"],
+            font=("Segoe UI", 8, "bold"),
+        ).pack(side="left", padx=(0, 10))
+        self.device_combo = ttk.Combobox(
+            device_row,
+            state="readonly",
+            width=42,
+            style="Dark.TCombobox",
+        )
         self.device_combo.pack(side="left", fill="x", expand=True)
         self.device_combo.bind("<<ComboboxSelected>>", self._on_device_selected)
         ToolTip(self.device_combo, "Выберите микрофон для определения речи.")
 
-        meter_row = tk.Frame(self.panel, background=CHROMA_GREEN)
-        meter_row.pack(fill="x", pady=(0, 5))
+        meter_row = tk.Frame(controls, background=ui["card"])
+        meter_row.pack(fill="x", pady=(0, 4))
         tk.Label(
             meter_row,
-            text="Громкость:",
-            background=CHROMA_GREEN,
-            foreground="#111111",
-            font=("Segoe UI", 10, "bold"),
-        ).pack(side="left", padx=(0, 8))
+            text="УРОВЕНЬ ЗВУКА",
+            background=ui["card"],
+            foreground=ui["muted"],
+            font=("Segoe UI", 8, "bold"),
+        ).pack(side="left", padx=(0, 10))
         self.meter = tk.Canvas(
             meter_row,
-            height=22,
-            background="#d8ffd8",
+            height=24,
+            background="#121519",
             highlightthickness=1,
-            highlightbackground="#397039",
+            highlightbackground=ui["edge"],
             borderwidth=0,
         )
         self.meter.pack(side="left", fill="x", expand=True)
         self.meter.bind("<Configure>", lambda _event: self._draw_meter(), add="+")
-        ToolTip(self.meter, "Текущий уровень микрофона; вертикальная метка — порог речи.")
+        ToolTip(self.meter, "Зелёная полоса — сигнал микрофона, оранжевая метка — порог речи.")
 
-        threshold_row = tk.Frame(self.panel, background=CHROMA_GREEN)
-        threshold_row.pack(fill="x", pady=(0, 5))
+        threshold_row = tk.Frame(controls, background=ui["card"])
+        threshold_row.pack(fill="x")
         tk.Label(
             threshold_row,
-            text="Чувствительность:",
-            background=CHROMA_GREEN,
-            foreground="#111111",
-            font=("Segoe UI", 10, "bold"),
-        ).pack(side="left", padx=(0, 8))
+            text="ЧУВСТВИТЕЛЬНОСТЬ",
+            background=ui["card"],
+            foreground=ui["muted"],
+            font=("Segoe UI", 8, "bold"),
+        ).pack(side="left", padx=(0, 10))
         self.threshold_scale = tk.Scale(
             threshold_row,
             from_=0,
@@ -277,43 +352,66 @@ class PngTuberApp:
             showvalue=True,
             length=330,
             sliderlength=18,
-            background=CHROMA_GREEN,
-            activebackground="#8fe68f",
+            background=ui["card"],
+            foreground=ui["text"],
+            activebackground=ui["accent"],
             highlightthickness=0,
-            troughcolor="#eaffea",
+            troughcolor="#424A54",
+            font=("Segoe UI", 9),
             command=self._on_threshold_changed,
         )
         self.threshold_scale.pack(side="left", fill="x", expand=True)
         ToolTip(
             self.threshold_scale,
-            "Увеличьте порог, если аватар реагирует на шум; уменьшите, если речь не распознаётся.",
+            "Увеличьте порог, если котик реагирует на шум; уменьшите, если речь не распознаётся.",
         )
 
+        status_row = tk.Frame(self.panel, background=ui["panel"])
+        status_row.pack(fill="x", pady=(7, 0))
+        self.status_indicator = tk.Label(
+            status_row,
+            text="●",
+            background=ui["panel"],
+            foreground="#F0B44D",
+            font=("Segoe UI", 10, "bold"),
+        )
+        self.status_indicator.pack(side="left", padx=(2, 6))
         self.status_label = tk.Label(
-            self.panel,
+            status_row,
             text="Микрофон: запуск...",
             anchor="w",
-            background=CHROMA_GREEN,
-            foreground="#163516",
+            background=ui["panel"],
+            foreground=ui["muted"],
             font=("Segoe UI", 9),
         )
-        self.status_label.pack(fill="x", pady=(1, 0))
+        self.status_label.pack(side="left", fill="x", expand=True)
 
     @staticmethod
     def _make_button(
-        parent: tk.Widget, text: str, command: Any, tooltip: str
+        parent: tk.Widget,
+        text: str,
+        command: Any,
+        tooltip: str,
+        accent: bool = False,
     ) -> tk.Button:
+        background = "#FF9A2E" if accent else "#343B44"
+        active = "#FFB45E" if accent else "#454F5A"
+        foreground = "#171B20" if accent else "#F4F6F8"
         button = tk.Button(
             parent,
             text=text,
             command=command,
-            background="#e8ffe8",
-            activebackground="#c8f5c8",
-            foreground="#111111",
-            relief="raised",
-            padx=7,
-            pady=4,
-            font=("Segoe UI", 9),
+            background=background,
+            activebackground=active,
+            foreground=foreground,
+            activeforeground=foreground,
+            relief="flat",
+            borderwidth=0,
+            highlightthickness=0,
+            cursor="hand2",
+            padx=10,
+            pady=7,
+            font=("Segoe UI", 9, "bold"),
         )
         ToolTip(button, tooltip)
         return button
@@ -573,6 +671,11 @@ class PngTuberApp:
         if hasattr(self, "status_label"):
             try:
                 self.status_label.configure(text=text)
+                if hasattr(self, "status_indicator"):
+                    lowered = text.lower()
+                    has_error = any(word in lowered for word in ("ошиб", "недоступен", "не удалось", "отключён"))
+                    color = "#35D06F" if "работает" in lowered else "#FF6B6B" if has_error else "#F0B44D"
+                    self.status_indicator.configure(foreground=color)
             except tk.TclError:
                 pass
 
@@ -624,9 +727,9 @@ class PngTuberApp:
             # Поэтому координата маркера на той же шкале равна значению порога / 100.
             threshold = min(1.0, max(0.0, float(self.threshold.get()) / 100.0))
             fill_width = int((width - 2) * level)
-            self.meter.create_rectangle(1, 1, 1 + fill_width, height - 1, fill="#12a312", outline="")
+            self.meter.create_rectangle(1, 1, 1 + fill_width, height - 1, fill="#35D06F", outline="")
             mark_x = 1 + int((width - 2) * threshold)
-            self.meter.create_line(mark_x, 0, mark_x, height, fill="#c02020", width=2)
+            self.meter.create_line(mark_x, 0, mark_x, height, fill="#FF9A2E", width=2)
         except (tk.TclError, ValueError):
             pass
 
@@ -709,7 +812,8 @@ class PngTuberApp:
     def _draw_cat(self, width: int, height: int, bounce: float) -> None:
         # Встроенный аватар оформлен как эмблема: оранжевый медальон и
         # выразительная серая мордочка. Зелёный фон холста остаётся нетронутым.
-        scale = min(width / 430.0, height / 430.0, 1.12)
+        # Рисунок остаётся векторным и не теряет чёткость при увеличении холста.
+        scale = min(width / 430.0, height / 430.0, 1.45)
         cx = width / 2.0
         cy = height / 2.0 + bounce
         blink = self._blink_active and not self._talking
