@@ -43,7 +43,20 @@ jobs:
           echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
 
       - name: Собрать и проверить APK
-        run: gradle --no-daemon :app:assembleDebug -PappVersion="$APP_VERSION"
+        shell: bash
+        run: |
+          set +e
+          gradle --no-daemon :app:assembleDebug -PappVersion="$APP_VERSION" 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
+          BUILD_STATUS=${PIPESTATUS[0]}
+          if [ "$BUILD_STATUS" -ne 0 ]; then
+            {
+              echo "### Ошибка сборки Android APK"
+              echo '```text'
+              tail -n 100 "$RUNNER_TEMP/gradle-build.log"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$BUILD_STATUS"
 
       - name: Переименовать APK для загрузки
         run: cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/pngtuber-android.apk
