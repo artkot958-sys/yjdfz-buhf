@@ -78,10 +78,10 @@
     return element;
   }
 
-  function downloadLink(release, className, label) {
+  function downloadLink(release, className, label, urlField = 'download_url') {
     const link = document.createElement('a');
     link.className = className;
-    link.href = release.download_url;
+    link.href = release[urlField];
     link.target = '_blank';
     link.rel = 'noopener';
     link.append(document.createTextNode(label));
@@ -103,6 +103,9 @@
     release.changes.forEach((change) => list.append(makeTextElement('li', '', change)));
     const download = document.querySelector('#latest-release-download');
     download.href = release.download_url;
+    const androidDownload = document.querySelector('#latest-android-download');
+    androidDownload.href = release.android_download_url;
+    document.querySelector('#android-download-button').href = release.android_download_url;
   }
 
   function renderArchive(releases, latestVersion) {
@@ -120,7 +123,13 @@
       const date = makeTextElement('time', 'archive-date', releaseDate(release.date));
       date.dateTime = release.date;
       info.append(eyebrow, heading, summary, date);
-      card.append(info, downloadLink(release, 'archive-download', isLatest ? 'Скачать текущую' : 'Скачать версию'));
+      const downloads = document.createElement('div');
+      downloads.className = 'archive-downloads';
+      downloads.append(
+        downloadLink(release, 'archive-download', 'Windows'),
+        downloadLink(release, 'archive-download archive-download-android', 'Android APK', 'android_download_url'),
+      );
+      card.append(info, downloads);
       archive.append(card);
     });
   }
@@ -134,12 +143,14 @@
       if (!Array.isArray(catalog.releases) || !catalog.releases.length) throw new Error('Список выпусков пока пуст.');
       const releases = catalog.releases.filter((release) => {
         const url = new URL(release.download_url);
+        const androidUrl = new URL(release.android_download_url);
+        const isReleaseAsset = (assetUrl) => assetUrl.protocol === 'https:'
+          && assetUrl.hostname === 'github.com'
+          && assetUrl.pathname.startsWith('/artkot958-sys/yjdfz-buhf/releases/download/');
         return /^\d+\.\d+\.\d+$/.test(release.version)
           && release.title && release.summary && Array.isArray(release.changes)
           && /^\d{4}-\d{2}-\d{2}$/.test(release.date)
-          && url.protocol === 'https:'
-          && url.hostname === 'github.com'
-          && url.pathname.startsWith('/artkot958-sys/yjdfz-buhf/releases/download/');
+          && isReleaseAsset(url) && isReleaseAsset(androidUrl);
       });
       const latest = releases.find((release) => release.version === catalog.latest_version);
       if (!latest) throw new Error('Не найдена информация о последней версии.');

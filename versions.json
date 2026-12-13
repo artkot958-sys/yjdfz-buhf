@@ -5,14 +5,16 @@
       "version": "1.0.0",
       "date": "2026-12-12",
       "title": "Актуальный выпуск PNGТубера",
-      "summary": "Основной выпуск программы для Windows. В следующих объявлениях здесь появится перечень новинок конкретной версии.",
+      "summary": "Версия PNGТубера для Windows и Android: настольный режим для OBS и мобильный аватар, реагирующий на голос.",
       "changes": [
         "Аватар реагирует на звук с микрофона и показывает состояние речи.",
         "Автоматическое моргание и три состояния PNG-кадров.",
         "Можно добавить собственные изображения и настроить микрофон.",
-        "Чистый зелёный фон для удаления хромакеем в OBS Studio."
+        "Чистый зелёный фон для удаления хромакеем в OBS Studio.",
+        "Нативная версия APK для Android 6.0 и новее с реакцией на микрофон и теми же PNG-кадрами."
       ],
-      "download_url": "https://github.com/artkot958-sys/yjdfz-buhf/releases/download/pngtuber-windows-latest/pngtuber_setup.exe"
+      "download_url": "https://github.com/artkot958-sys/yjdfz-buhf/releases/download/pngtuber-windows-latest/pngtuber_setup.exe",
+      "android_download_url": "https://github.com/artkot958-sys/yjdfz-buhf/releases/download/android-latest/pngtuber-android.apk"
     }
   ]
 }

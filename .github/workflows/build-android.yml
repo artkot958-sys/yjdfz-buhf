@@ -1,0 +1,78 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - arena/76d6e211-yjdfz-buhf
+    paths:
+      - android/**
+      - app_version.py
+      - assets/gray_cat_idle.png
+      - assets/gray_cat_talk.png
+      - assets/gray_cat_blink.png
+      - assets/pngtuber_icon.png
+      - .github/workflows/build-android.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Получить исходный код
+        uses: actions/checkout@v4
+
+      - name: Установить Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Настроить Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Определить версию приложения
+        shell: bash
+        run: |
+          APP_VERSION=$(python -c 'import re; from pathlib import Path; text=Path("app_version.py").read_text(encoding="utf-8"); match=re.search(r"APP_VERSION\s*=\s*\"([0-9]+\.[0-9]+\.[0-9]+)\"", text); print(match.group(1) if match else "")')
+          if [ -z "$APP_VERSION" ]; then echo "Не удалось определить APP_VERSION"; exit 1; fi
+          echo "APP_VERSION=$APP_VERSION" >> "$GITHUB_ENV"
+
+      - name: Собрать и проверить APK
+        run: gradle --no-daemon :app:assembleDebug -PappVersion="$APP_VERSION"
+
+      - name: Переименовать APK для загрузки
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk android/app/build/outputs/apk/debug/pngtuber-android.apk
+
+      - name: Опубликовать версионный APK в архив
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          VERSION_TAG="pngtuber-android-v$APP_VERSION"
+          if gh release view "$VERSION_TAG" >/dev/null 2>&1; then
+            echo "APK версии $APP_VERSION уже опубликован. Увеличь APP_VERSION перед новой сборкой."
+            exit 1
+          fi
+          gh release create "$VERSION_TAG" android/app/build/outputs/apk/debug/pngtuber-android.apk \
+            --target "$GITHUB_SHA" \
+            --title "PNGТубер $APP_VERSION для Android" \
+            --notes "Установочный APK PNGТубера для Android. Архив версий: https://artkot958-sys.github.io/yjdfz-buhf/#updates"
+
+      - name: Обновить постоянную ссылку APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          if gh release view android-latest >/dev/null 2>&1; then
+            gh release upload android-latest android/app/build/outputs/apk/debug/pngtuber-android.apk --clobber
+          else
+            gh release create android-latest android/app/build/outputs/apk/debug/pngtuber-android.apk \
+              --target "$GITHUB_SHA" \
+              --title "PNGТубер для Android" \
+              --notes "Последняя APK-сборка PNGТубера для Android."
+          fi
