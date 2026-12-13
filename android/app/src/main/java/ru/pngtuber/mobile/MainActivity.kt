@@ -63,7 +63,7 @@ class MainActivity : Activity() {
                 View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
             )
         val settings = getSharedPreferences("pngtuber", MODE_PRIVATE)
-        threshold = settings.getInt("threshold", 10) / 1000.0 + 0.01
+        threshold = settings.getInt("threshold", DEFAULT_THRESHOLD_PROGRESS) / 1000.0 + 0.01
         isHolidayCat = settings.getBoolean("holiday_cat", false)
         loadImages()
         buildScreen()
@@ -190,8 +190,6 @@ class MainActivity : Activity() {
         }.apply { controls.addView(this, verticalMargin()) }
 
         controls.addView(label("Чувствительность микрофона", 12, Color.WHITE, true))
-        thresholdLabel = label("", 11, Color.LTGRAY)
-        controls.addView(thresholdLabel)
         val sensitivity = SeekBar(this).apply {
             max = 150
             progress = ((threshold - 0.01) * 1000).toInt().coerceIn(0, 150)
@@ -205,6 +203,18 @@ class MainActivity : Activity() {
                 override fun onStopTrackingTouch(seekBar: SeekBar?) = Unit
             })
         }
+        val sensitivityRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        thresholdLabel = label("", 11, Color.LTGRAY)
+        sensitivityRow.addView(thresholdLabel, LinearLayout.LayoutParams(0, -2, 1f))
+        sensitivityRow.addView(actionButton("Сбросить") {
+            sensitivity.progress = DEFAULT_THRESHOLD_PROGRESS
+            getSharedPreferences("pngtuber", MODE_PRIVATE).edit()
+                .putInt("threshold", DEFAULT_THRESHOLD_PROGRESS).apply()
+        }, LinearLayout.LayoutParams(-2, dp(32)))
+        controls.addView(sensitivityRow)
         controls.addView(sensitivity)
 
         controls.addView(label("Проверка кадров", 12, Color.WHITE, true).apply {
@@ -410,5 +420,6 @@ class MainActivity : Activity() {
 
     companion object {
         private const val REQUEST_MICROPHONE = 501
+        private const val DEFAULT_THRESHOLD_PROGRESS = 10
     }
 }

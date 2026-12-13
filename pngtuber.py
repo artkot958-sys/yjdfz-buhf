@@ -361,6 +361,12 @@ class PngTuberApp:
             command=self._on_threshold_changed,
         )
         self.threshold_scale.pack(side="left", fill="x", expand=True)
+        self._make_button(
+            threshold_row,
+            "Сброс",
+            self._reset_threshold,
+            "Вернуть рекомендуемую чувствительность микрофона.",
+        ).pack(side="right", padx=(8, 0))
         ToolTip(
             self.threshold_scale,
             "Увеличьте порог, если котик реагирует на шум; уменьшите, если речь не распознаётся.",
@@ -575,6 +581,11 @@ class PngTuberApp:
     def _on_threshold_changed(self, _value: str) -> None:
         self._draw_meter()
         self._schedule_save()
+
+    def _reset_threshold(self) -> None:
+        self.threshold.set(5.0)
+        self._on_threshold_changed("5.0")
+        self._set_status("Чувствительность сброшена до рекомендуемого значения.")
 
     def _start_audio_worker(self) -> None:
         self._audio_worker_thread = threading.Thread(
