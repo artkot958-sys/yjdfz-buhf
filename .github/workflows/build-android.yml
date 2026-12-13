@@ -55,6 +55,8 @@ jobs:
               tail -n 100 "$RUNNER_TEMP/gradle-build.log"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
+            ERROR_LINES=$(grep -E '(^e: | error:|^FAILURE:|^\\* What went wrong:|Could not resolve|Could not find)' "$RUNNER_TEMP/gradle-build.log" | tail -n 12 | tr '\\n' ';' | sed 's/%/%25/g; s/;/ %0A/g')
+            echo "::error title=Gradle build details::$ERROR_LINES"
           fi
           exit "$BUILD_STATUS"
 
