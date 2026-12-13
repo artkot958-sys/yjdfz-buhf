@@ -39,14 +39,17 @@ class MainActivity : Activity() {
     private var avatarView: ImageView? = null
     private var microphoneStatus: TextView? = null
     private var microphoneButton: Button? = null
+    private var holidayCatButton: Button? = null
     private var thresholdLabel: TextView? = null
     private var soundLevelBar: ProgressBar? = null
     private var selectedState = AvatarState.IDLE
+    private var isHolidayCat = false
     private var isTalking = false
     private var manualPreviewUntil = 0L
     private var threshold = 0.025
     private var blinkTask: Runnable? = null
     private val images = mutableMapOf<AvatarState, Bitmap>()
+    private val holidayImages = mutableMapOf<AvatarState, Bitmap>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,9 +62,12 @@ class MainActivity : Activity() {
                 View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
                 View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
             )
-        threshold = getSharedPreferences("pngtuber", MODE_PRIVATE).getInt("threshold", 10) / 1000.0 + 0.01
+        val settings = getSharedPreferences("pngtuber", MODE_PRIVATE)
+        threshold = settings.getInt("threshold", 10) / 1000.0 + 0.01
+        isHolidayCat = settings.getBoolean("holiday_cat", false)
         loadImages()
         buildScreen()
+        setHolidayCat(isHolidayCat)
         scheduleBlink()
         refreshMicrophoneControls()
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
@@ -86,14 +92,23 @@ class MainActivity : Activity() {
         stopMicrophone()
         images.values.forEach { it.recycle() }
         images.clear()
+        holidayImages.values.forEach { it.recycle() }
+        holidayImages.clear()
         super.onDestroy()
     }
 
     private fun loadImages() {
+        images[AvatarState.IDLE] = decodeImage("gray_cat_idle.png")
+        images[AvatarState.TALK] = decodeImage("gray_cat_talk.png")
+        images[AvatarState.BLINK] = decodeImage("gray_cat_blink.png")
+        holidayImages[AvatarState.IDLE] = decodeImage("santa_idle.png")
+        holidayImages[AvatarState.TALK] = decodeImage("santa_talk.png")
+        holidayImages[AvatarState.BLINK] = decodeImage("santa_blink.png")
+    }
+
+    private fun decodeImage(name: String): Bitmap {
         val options = BitmapFactory.Options().apply { inSampleSize = 2 }
-        images[AvatarState.IDLE] = assets.open("gray_cat_idle.png").use { BitmapFactory.decodeStream(it, null, options)!! }
-        images[AvatarState.TALK] = assets.open("gray_cat_talk.png").use { BitmapFactory.decodeStream(it, null, options)!! }
-        images[AvatarState.BLINK] = assets.open("gray_cat_blink.png").use { BitmapFactory.decodeStream(it, null, options)!! }
+        return assets.open(name).use { BitmapFactory.decodeStream(it, null, options)!! }
     }
 
     private fun buildScreen() {
@@ -129,7 +144,21 @@ class MainActivity : Activity() {
             setPadding(dp(18), dp(14), dp(18), dp(16))
             setBackgroundColor(Color.rgb(23, 27, 32))
         }
-        controls.addView(label("СТУДИЯ АВАТАРА", 17, Color.WHITE, true))
+        val headerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        headerRow.addView(label("СТУДИЯ АВАТАРА", 17, Color.WHITE, true), LinearLayout.LayoutParams(0, -2, 1f))
+        holidayCatButton = actionButton("🎄 Новогодний") {
+            setHolidayCat(!isHolidayCat)
+        }.apply {
+            textSize = 10f
+            contentDescription = "Включить или выключить новогоднего кота"
+        }
+        headerRow.addView(holidayCatButton, LinearLayout.LayoutParams(-2, dp(38)).apply {
+            marginStart = dp(8)
+        })
+        controls.addView(headerRow)
         controls.addView(label("PNGТубер · режим для телефона и OBS", 12, Color.LTGRAY).apply {
             setPadding(0, dp(3), 0, dp(10))
         })
@@ -327,13 +356,27 @@ class MainActivity : Activity() {
         refreshMicrophoneControls()
     }
 
+    private fun setHolidayCat(enabled: Boolean) {
+        isHolidayCat = enabled
+        getSharedPreferences("pngtuber", MODE_PRIVATE).edit().putBoolean("holiday_cat", enabled).apply()
+        holidayCatButton?.text = if (enabled) "🐈 Обычный" else "🎄 Новогодний"
+        holidayCatButton?.contentDescription = if (enabled) {
+            "Вернуться к обычному коту"
+        } else {
+            "Включить новогоднего кота"
+        }
+        setAvatarState(selectedState)
+    }
+
     private fun setAvatarState(state: AvatarState) {
         selectedState = state
-        avatarView?.setImageBitmap(images[state])
+        val frames = if (isHolidayCat) holidayImages else images
+        avatarView?.setImageBitmap(frames[state])
+        val catName = if (isHolidayCat) "Новогодний кот" else "Кот PNGТубера"
         avatarView?.contentDescription = when (state) {
-            AvatarState.IDLE -> "Кот PNGТубера спокоен"
-            AvatarState.TALK -> "Кот PNGТубера говорит"
-            AvatarState.BLINK -> "Кот PNGТубера моргает"
+            AvatarState.IDLE -> "$catName спокоен"
+            AvatarState.TALK -> "$catName говорит"
+            AvatarState.BLINK -> "$catName моргает"
         }
     }
 

@@ -1,6 +1,20 @@
 {
-  "latest_version": "1.0.1",
+  "latest_version": "1.0.2",
   "releases": [
+    {
+      "version": "1.0.2",
+      "date": "2026-12-12",
+      "title": "Кнопка новогоднего кота",
+      "summary": "В Android-приложении появилась быстрая замена обычного кота на новогоднего. Переключаются все состояния: покой, речь и моргание.",
+      "changes": [
+        "Добавлена кнопка «Новогодний» в верхнюю панель мобильного приложения.",
+        "Одно нажатие переключает кота и его кадры; повторное возвращает обычного кота.",
+        "Выбор новогоднего оформления сохраняется при следующем запуске.",
+        "Сборки Windows и Android обновлены до версии 1.0.2; предыдущие версии доступны в архиве."
+      ],
+      "download_url": "https://github.com/artkot958-sys/yjdfz-buhf/releases/download/pngtuber-v1.0.2/pngtuber_setup.exe",
+      "android_download_url": "https://github.com/artkot958-sys/yjdfz-buhf/releases/download/pngtuber-android-v1.0.2/pngtuber-android.apk"
+    },
     {
       "version": "1.0.1",
       "date": "2026-12-12",
