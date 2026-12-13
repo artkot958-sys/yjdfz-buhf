@@ -46,7 +46,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          gradle --no-daemon :app:assembleDebug -PappVersion="$APP_VERSION" 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
+          gradle --no-daemon --stacktrace :app:assembleDebug -PappVersion="$APP_VERSION" 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
           BUILD_STATUS=${PIPESTATUS[0]}
           if [ "$BUILD_STATUS" -ne 0 ]; then
             {
@@ -55,7 +55,7 @@ jobs:
               tail -n 100 "$RUNNER_TEMP/gradle-build.log"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
-            ERROR_LINES=$(grep -E '(^e: | error:|^FAILURE:|^\\* What went wrong:|Could not resolve|Could not find)' "$RUNNER_TEMP/gradle-build.log" | tail -n 12 | tr '\\n' ';' | sed 's/%/%25/g; s/;/ %0A/g')
+            ERROR_LINES=$(tail -n 35 "$RUNNER_TEMP/gradle-build.log" | awk '{ printf "%s | ", $0 }' | cut -c1-5000 | sed 's/%/%25/g; s/::/%3A%3A/g')
             echo "::error title=Gradle build details::$ERROR_LINES"
           fi
           exit "$BUILD_STATUS"
