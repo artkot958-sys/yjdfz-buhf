@@ -46,7 +46,7 @@ jobs:
         shell: bash
         run: |
           set +e
-          gradle --no-daemon --stacktrace :app:assembleDebug -PappVersion="$APP_VERSION" 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
+          gradle -p android --no-daemon --stacktrace :app:assembleDebug -PappVersion="$APP_VERSION" 2>&1 | tee "$RUNNER_TEMP/gradle-build.log"
           BUILD_STATUS=${PIPESTATUS[0]}
           if [ "$BUILD_STATUS" -ne 0 ]; then
             {
