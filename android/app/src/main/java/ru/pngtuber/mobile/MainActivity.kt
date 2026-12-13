@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -21,6 +22,7 @@ import android.widget.Button
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.ProgressBar
 import android.widget.SeekBar
 import android.widget.TextView
 import java.util.concurrent.atomic.AtomicBoolean
@@ -38,6 +40,7 @@ class MainActivity : Activity() {
     private var microphoneStatus: TextView? = null
     private var microphoneButton: Button? = null
     private var thresholdLabel: TextView? = null
+    private var soundLevelBar: ProgressBar? = null
     private var selectedState = AvatarState.IDLE
     private var isTalking = false
     private var manualPreviewUntil = 0L
@@ -133,6 +136,22 @@ class MainActivity : Activity() {
 
         microphoneStatus = label("Микрофон выключен", 12, Color.rgb(205, 213, 220))
         controls.addView(microphoneStatus)
+        val soundMeterRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(8), 0, dp(2))
+        }
+        soundMeterRow.addView(label("УРОВЕНЬ", 10, Color.LTGRAY, true))
+        soundLevelBar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
+            max = 100
+            progressTintList = ColorStateList.valueOf(Color.rgb(53, 208, 111))
+            progressBackgroundTintList = ColorStateList.valueOf(Color.rgb(55, 64, 74))
+            contentDescription = "Текущий уровень звука с микрофона"
+        }
+        soundMeterRow.addView(soundLevelBar, LinearLayout.LayoutParams(0, dp(8), 1f).apply {
+            marginStart = dp(10)
+        })
+        controls.addView(soundMeterRow)
         microphoneButton = actionButton("Включить микрофон") {
             if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
                 if (isRecording.get()) stopMicrophone() else startMicrophone()
@@ -255,6 +274,7 @@ class MainActivity : Activity() {
         audioThread = Thread({
             val samples = ShortArray(bufferBytes / 2)
             var lastTalkState: Boolean? = null
+            var lastMeterUpdate = 0L
             while (isRecording.get()) {
                 val count = recorder.read(samples, 0, samples.size)
                 if (count <= 0) continue
@@ -264,6 +284,12 @@ class MainActivity : Activity() {
                     sum += normalized * normalized
                 }
                 val rms = sqrt(sum / count)
+                val now = System.currentTimeMillis()
+                if (now - lastMeterUpdate >= 100) {
+                    lastMeterUpdate = now
+                    val meterValue = (rms * 2000).toInt().coerceIn(0, 100)
+                    runOnUiThread { soundLevelBar?.progress = meterValue }
+                }
                 val talkingNow = rms >= threshold
                 if (talkingNow != lastTalkState) {
                     lastTalkState = talkingNow
@@ -288,6 +314,7 @@ class MainActivity : Activity() {
             // Запись могла завершиться одновременно с остановкой экрана.
         }
         oldRecorder?.release()
+        soundLevelBar?.progress = 0
         audioThread?.interrupt()
         audioThread = null
         if (microphoneStatus != null) {

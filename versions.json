@@ -1,6 +1,19 @@
 {
-  "latest_version": "1.0.0",
+  "latest_version": "1.0.1",
   "releases": [
+    {
+      "version": "1.0.1",
+      "date": "2026-12-12",
+      "title": "Индикатор микрофона на Android",
+      "summary": "Добавил на экран телефона наглядную шкалу уровня звука. Теперь проще проверить микрофон и настроить чувствительность, чтобы кот реагировал на голос как нужно.",
+      "changes": [
+        "На Android появился индикатор уровня микрофона в реальном времени.",
+        "Индикатор помогает настроить порог реакции на голос и сбрасывается при выключении микрофона.",
+        "Сборки для Windows и Android обновлены до версии 1.0.1."
+      ],
+      "download_url": "https://github.com/artkot958-sys/yjdfz-buhf/releases/download/pngtuber-v1.0.1/pngtuber_setup.exe",
+      "android_download_url": "https://github.com/artkot958-sys/yjdfz-buhf/releases/download/pngtuber-android-v1.0.1/pngtuber-android.apk"
+    },
     {
       "version": "1.0.0",
       "date": "2026-12-12",
@@ -13,8 +26,8 @@
         "Чистый зелёный фон для удаления хромакеем в OBS Studio.",
         "Нативная версия APK для Android 6.0 и новее с реакцией на микрофон и теми же PNG-кадрами."
       ],
-      "download_url": "https://github.com/artkot958-sys/yjdfz-buhf/releases/download/pngtuber-windows-latest/pngtuber_setup.exe",
-      "android_download_url": "https://github.com/artkot958-sys/yjdfz-buhf/releases/download/android-latest/pngtuber-android.apk"
+      "download_url": "https://github.com/artkot958-sys/yjdfz-buhf/releases/download/pngtuber-v1.0.0/pngtuber_setup.exe",
+      "android_download_url": "https://github.com/artkot958-sys/yjdfz-buhf/releases/download/pngtuber-android-v1.0.0/pngtuber-android.apk"
     }
   ]
 }
