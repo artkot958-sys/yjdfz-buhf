@@ -106,6 +106,14 @@
     const androidDownload = document.querySelector('#latest-android-download');
     androidDownload.href = release.android_download_url;
     document.querySelector('#android-download-button').href = release.android_download_url;
+    const androidUpdate = release.android_update;
+    document.querySelector('#android-release-version').textContent = release.version;
+    document.querySelector('#android-release-title').textContent = androidUpdate.title;
+    document.querySelector('#android-release-summary').textContent = androidUpdate.summary;
+    const androidChanges = document.querySelector('#android-release-changes');
+    androidChanges.replaceChildren();
+    androidUpdate.changes.forEach((change) => androidChanges.append(makeTextElement('li', '', change)));
+    document.querySelector('#android-release-link').href = release.android_download_url;
   }
 
   function renderArchive(releases, latestVersion) {
@@ -159,6 +167,8 @@
           && assetUrl.pathname.startsWith('/artkot958-sys/yjdfz-buhf/releases/download/');
         return /^\d+\.\d+\.\d+$/.test(release.version)
           && release.title && release.summary && Array.isArray(release.changes)
+          && release.android_update && release.android_update.title && release.android_update.summary
+          && Array.isArray(release.android_update.changes)
           && /^\d{4}-\d{2}-\d{2}$/.test(release.date)
           && isReleaseAsset(url) && isReleaseAsset(androidUrl);
       });

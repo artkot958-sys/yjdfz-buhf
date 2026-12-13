@@ -318,3 +318,14 @@ h1 { margin: 0; font-size: clamp(50px, 6vw, 78px); line-height: .99; font-weight
   .archive-downloads { width: 100%; }
   .archive-downloads .archive-download { flex: 1; text-align: center; }
 }
+.android-release-feature { display: flex; align-items: end; justify-content: space-between; gap: 25px; margin-top: 18px; padding: 21px 25px; border: 1px solid rgba(167,240,107,.2); border-radius: 15px; background: linear-gradient(115deg, rgba(167,240,107,.07), rgba(255,255,255,.018)); }
+.android-release-copy { flex: 1; }
+.android-release-feature .eyebrow { margin-bottom: 5px; color: #b5e87f; font-size: 8px; }
+.android-release-feature h3 { margin: 0 0 5px; font-family: 'Manrope', sans-serif; font-size: 18px; }
+.android-release-feature #android-release-summary { margin: 0 0 10px; color: #a9adb5; font-size: 11px; line-height: 1.7; }
+.android-release-feature .release-changes { font-size: 10px; }
+.android-release-feature > .button { flex: 0 0 auto; white-space: nowrap; }
+@media (max-width: 700px) {
+  .android-release-feature { align-items: flex-start; flex-direction: column; gap: 15px; padding: 18px; }
+  .android-release-feature h3 { font-size: 16px; }
+}
