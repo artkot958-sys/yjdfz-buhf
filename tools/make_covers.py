@@ -87,3 +87,17 @@ f = font(29)
 d.text((W / 2, 280), sub, font=f, fill=(255, 255, 255), anchor="mm")
 sp.convert("RGB").save("output/cover_space.jpg", quality=92)
 print("cover_space.jpg")
+
+
+# ---------------- 5) transport ----------------
+tp = Image.open("output/transport_thumbnail.jpg").convert("RGB").resize((W, H), Image.LANCZOS)
+tp = band(tp, 330, 240)
+text_block(tp, ["TRANSPORT", "PARTY"], 22, [(255, 236, 120), (255, 255, 255)], sizes=(104, 104))
+d = ImageDraw.Draw(tp)
+d.rounded_rectangle([W / 2 - 320, 248, W / 2 + 320, 314], radius=33,
+                    fill=(30, 110, 200, 255), outline=(255, 255, 255), width=7)
+sub = "CAR • BUS • TRAIN • PLANE • BOAT"
+f = font(28)
+d.text((W / 2, 280), sub, font=f, fill=(255, 255, 255), anchor="mm")
+tp.convert("RGB").save("output/cover_transport.jpg", quality=92)
+print("cover_transport.jpg")

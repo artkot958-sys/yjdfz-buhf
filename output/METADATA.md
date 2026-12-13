@@ -268,3 +268,64 @@ space for kids, planets for kids, rocket for kids, astronaut, alien, moon, stars
 **Текст под пост:** `Ready for takeoff? Comment your favourite: rocket 🚀 alien 👽 star ⭐`
 
 **Музыка:** 122 BPM, ля минор→мажорная прогрессия, «колокольчики» и sci-fi арпеджио (`tools/make_music_space.py`)
+
+---
+
+# Transport Party — AI video #5
+
+**Файлы**
+- `transport_party.mp4` — 1920×1080, 30 fps, 1 мин 04 с (23 МБ)
+- `transport_party_web.mp4` — облегчённая версия (14 МБ)
+- `cover_transport.jpg` — обложка 1280×720
+
+### Название
+```
+Transport Party 🚗 Vehicles for Kids | Car, Bus, Train, Plane, Boat & Bicycle
+```
+
+Альтернативные:
+- `Beep Beep! Transport Sounds for Toddlers 🚌 Learn Vehicles in English`
+- `Vehicles Dance Party 🚂 Car, Bus, Train, Plane, Boat, Bicycle for Kids`
+
+### Описание
+```
+🚗 BEEP BEEP! Welcome to the Transport Party!
+
+Six little vehicles with big smiles are ready for a ride: a red car, a yellow
+bus, a blue train, a small plane, a boat and a green bicycle!
+
+In this cheerful English video for kids and toddlers, your little one will:
+• learn six vehicle names in English
+• practise vehicle sounds: beep beep, honk honk, choo choo, zoom, splash, ring ring
+• move along with the car, plane and boat
+• race to the sunset through a cozy little town
+• say bye bye to the little engines
+
+⏱ Chapters
+00:00 Beep beep! Welcome to the party
+00:08 The Car — beep beep!
+00:15 The Bus — honk honk!
+00:21 The Train — choo choo!
+00:27 The Plane — zoom!
+00:34 The Boat — rock, rock!
+00:40 The Bicycle — ring ring!
+00:46 Let's race to the sunset!
+00:56 Bye bye, little engines
+
+Perfect for toddlers, preschoolers, kindergarten and first English lessons.
+👍 Like and subscribe for more dance parties!
+
+#VehiclesForKids #TransportForKids #KidsSongs #LearnEnglish #ToddlerLearning
+```
+
+### Теги
+```
+vehicles for kids, transport for kids, car for kids, bus, train, plane, boat, bicycle, learn vehicles, vehicle sounds, beep beep, choo choo, kids songs, toddler learning video, preschool learning, esl for kids, learn english for toddlers, nursery rhymes, kindergarten video, transport song
+```
+
+### Shorts / Reels
+**Заголовок:** `Beep beep! Vehicle sounds 🚗🚌🚂 #shorts`
+**Хэштеги:** `#shorts #vehicles #kids #transport #toddlerlearning #carkids`
+**Текст под пост:** `Which ride is your favourite? 🚗🚌🚂✈️⛵🚲`
+
+**Музыка:** 128 BPM, ре мажор, steel-drum + «пузырьковые» перкуссии (`tools/make_music_transport.py`)
