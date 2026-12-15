@@ -132,18 +132,18 @@ private fun makeMenu(equipment: Set<String>, excluded: Set<String>, scenario: St
 }
 
 @Composable private fun ScenarioStep(selected: String, onSelect: (String)->Unit) {
-    Column(Modifier.fillMaxWidth().weight(1f)) {
+Column(Modifier.fillMaxSize()) {
         Heading("Что планируем?", "Выберите формат — меню подстроится под ваш повод.")
         LazyColumn(verticalArrangement = Arrangement.spacedBy(11.dp), contentPadding = PaddingValues(bottom = 8.dp)) { items(scenarios) { (title, emoji) -> ChoiceCard(title, emoji, selected == title, "") { onSelect(title) } } }
     }
 }
 @Composable private fun ShopStep(selected: String, onSelect: (String)->Unit) {
-    Column(Modifier.fillMaxWidth().weight(1f)) { Heading("Где покупаем?", "Укажите магазин для примерного расчёта цен.")
+    Column(Modifier.fillMaxSize()) { Heading("Где покупаем?", "Укажите магазин для примерного расчёта цен.")
         LazyColumn { items(shops.chunked(2)) { row -> Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) { row.forEach { (name, price) -> Box(Modifier.weight(1f)) { ChoiceCard(name, name.take(1), selected == name, price) { onSelect(name) } }; }; if(row.size == 1) Spacer(Modifier.weight(1f)) }; Spacer(Modifier.height(10.dp)) } }
     }
 }
 @Composable private fun PeopleStep(text:String, onText:(String)->Unit, budget:Int, adults:Int, setAdults:(Int)->Unit, kids:Int, setKids:(Int)->Unit) {
-    Column(Modifier.fillMaxWidth().weight(1f)) { Heading("Сколько закладываем?", "Настроим количество продуктов на вашу компанию.")
+    Column(Modifier.fillMaxSize()) { Heading("Сколько закладываем?", "Настроим количество продуктов на вашу компанию.")
         Surface(Modifier.fillMaxWidth(), shape=RoundedCornerShape(22.dp), color=Color.White) { Column(Modifier.padding(18.dp)) {
             Text("Бюджет", color=Muted, fontSize=13.sp); Row(verticalAlignment=Alignment.CenterVertically) { OutlinedTextField(text, onText, Modifier.weight(1f), keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number), prefix={ Text("₽ ") }, singleLine=true, shape=RoundedCornerShape(14.dp), colors=fieldColors()); Text(" рублей", color=Muted, fontSize=13.sp) }
             Slider(value=budget.coerceIn(1000,50000).toFloat(), onValueChange={ onText(it.toInt().toString()) }, valueRange=1000f..50000f, colors=SliderDefaults.colors(thumbColor=Orange, activeTrackColor=Orange))
@@ -156,7 +156,7 @@ private fun makeMenu(equipment: Set<String>, excluded: Set<String>, scenario: St
     Surface(Modifier.fillMaxWidth(), shape=RoundedCornerShape(20.dp), color=Color.White) { Row(Modifier.padding(horizontal=18.dp, vertical=15.dp), verticalAlignment=Alignment.CenterVertically) { Text(icon, fontSize=25.sp); Spacer(Modifier.width(14.dp)); Text(title, Modifier.weight(1f), color=Ink, fontWeight=FontWeight.SemiBold); RoundControl("−") { update((count-1).coerceAtLeast(if(title=="Взрослые") 1 else 0)) }; Text(" $count ", color=Ink, fontWeight=FontWeight.Bold); RoundControl("+") { update((count+1).coerceAtMost(12)) } } }
 }
 @Composable private fun MultiStep(title:String, subtitle:String, choices:List<String>, selected:Set<String>, onToggle:(String)->Unit) {
-    Column(Modifier.fillMaxWidth().weight(1f)) { Heading(title, subtitle); LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp), contentPadding=PaddingValues(bottom=8.dp)) { items(choices.chunked(2)) { row -> Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) { row.forEach { item -> Box(Modifier.weight(1f)) { ChoiceCard(item, if(selected.contains(item)) "✓" else "＋", selected.contains(item), "") { onToggle(item) } } }; if(row.size==1) Spacer(Modifier.weight(1f)) } } } }
+    Column(Modifier.fillMaxSize()) { Heading(title, subtitle); LazyColumn(verticalArrangement=Arrangement.spacedBy(10.dp), contentPadding=PaddingValues(bottom=8.dp)) { items(choices.chunked(2)) { row -> Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) { row.forEach { item -> Box(Modifier.weight(1f)) { ChoiceCard(item, if(selected.contains(item)) "✓" else "＋", selected.contains(item), "") { onToggle(item) } } }; if(row.size==1) Spacer(Modifier.weight(1f)) } } } }
 }
 @Composable private fun ChoiceCard(title:String, icon:String, active:Boolean, detail:String, onClick:()->Unit) {
     Surface(Modifier.fillMaxWidth().heightIn(min=72.dp).clickable { onClick() }, shape=RoundedCornerShape(20.dp), color=if(active) Color(0xFFFFF4D7) else Color.White, border=BorderStroke(if(active) 2.dp else 1.dp, if(active) Orange else Color.White.copy(.4f)), shadowElevation=if(active) 3.dp else 0.dp) {
