@@ -34,8 +34,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create menu-planner-v1.0.0 app/build/outputs/apk/debug/app-debug.apk \
+          gh release create menu-planner-v1.0.1 app/build/outputs/apk/debug/app-debug.apk \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Menu Planner 1.0.0 (Android)" \
+            --title "Menu Planner 1.0.1 (Android)" \
             --notes "Offline Android menu planner APK. Prices are illustrative." \
             --latest=false
